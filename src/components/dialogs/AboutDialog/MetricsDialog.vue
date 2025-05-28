@@ -80,7 +80,7 @@
                 page_views: countriesMetrics.total_page_views,
                 expanded: false,
               },
-              ...countriesMetrics.country_rankings.map(c => ({
+              ...countriesMetrics.country_rankings.map((c) => ({
                 ...c,
                 expanded: false,
               })),
@@ -101,19 +101,25 @@
                   color="primary"
                   round
                   dense
+                  flat
                   :icon="props.row.expanded ? 'remove' : 'add'"
-                  @click="async () => {
-                    props.row.expanded = !props.row.expanded;
-                    if (props.row.expanded && !countryUrlData[props.row.country]) {
-                      await fetchCountryUrls(props.row.country);
+                  @click="
+                    async () => {
+                      props.row.expanded = !props.row.expanded;
+                      if (
+                        props.row.expanded &&
+                        !countryUrlData[props.row.country]
+                      ) {
+                        await fetchCountryUrls(props.row.country);
+                      }
                     }
-                  }"
+                  "
                 />
               </q-td>
             </template>
-
             <template v-slot:body-expand="props">
               <q-tr v-if="props.row.expanded">
+                testing
                 <q-td colspan="100%">
                   <div v-if="countryUrlData[props.row.country]">
                     <q-table
@@ -151,87 +157,6 @@
             <q-icon name="public" size="lg" color="grey" />
             <div class="text-grey q-mt-sm">
               Click 'Refresh Metrics' to load country data.
-            </div>
-          </q-card-section>
-        </div>
-      </div>
-
-      <div v-if="currentUserIsStaff">
-        <p class="text-body1">
-          <strong>URL Metrics:</strong>
-        </p>
-        <div class="row q-col-gutter-md q-mb-md">
-          <div class="col-12 col-sm-4">
-            <q-input
-              filled
-              v-model.number="filters.limit"
-              label="Limit"
-              type="number"
-              min="1"
-              dense
-            />
-          </div>
-          <div class="col-12 col-sm-4">
-            <q-select
-              filled
-              v-model="filters.sortBy"
-              label="Sort By"
-              :options="sortByOptions"
-              dense
-            />
-          </div>
-          <div class="col-12 col-sm-4">
-            <q-select
-              filled
-              v-model="filters.desc"
-              label="Sort Order"
-              :options="sortOrderOptions"
-              dense
-            />
-          </div>
-        </div>
-
-        <div v-if="urlMetrics && urlMetrics.total_page_views !== undefined">
-          <q-table
-            flat
-            bordered
-            :rows="[
-              {
-                url: 'TOTAL',
-                views: urlMetrics.total_page_views,
-                unique_views: urlMetrics.total_unique_visitors,
-                avg_speed: null,
-                error_count: null,
-                error_rate: null,
-              },
-              ...urlMetrics.url_rankings,
-            ]"
-            :columns="urlColumns"
-            row-key="url"
-            hide-pagination
-            :rows-per-page-options="[0]"
-            v-if="urlMetrics.url_rankings && urlMetrics.url_rankings.length"
-          >
-            <template v-slot:no-data>
-              <q-card-section class="full-width text-center">
-                <q-icon name="link" size="lg" color="grey" />
-                <div class="text-grey q-mt-sm">
-                  No URL data available for the selected period with current
-                  filters.
-                </div>
-              </q-card-section>
-            </template>
-          </q-table>
-          <p v-else class="text-grey-7 q-mt-md">
-            No URL ranking data available for the selected period with current
-            filters.
-          </p>
-        </div>
-        <div v-else-if="!loading && !error">
-          <q-card-section class="full-width text-center">
-            <q-icon name="link" size="lg" color="grey" />
-            <div class="text-grey q-mt-sm">
-              Click 'Refresh Metrics' to load URL data.
             </div>
           </q-card-section>
         </div>
