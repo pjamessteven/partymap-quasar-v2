@@ -317,7 +317,10 @@ export default {
 
     async toggleRowExpansion(row) {
       const country = row.country;
-      this.$set(this.expanded, country, !this.expanded[country]);
+      this.expanded = {
+        ...this.expanded,
+        [country]: !this.expanded[country]
+      };
       if (this.expanded[country] && !this.countryUrlData[country]) {
         await this.fetchCountryUrls(country);
       }
