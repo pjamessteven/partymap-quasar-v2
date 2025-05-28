@@ -55,17 +55,17 @@
             countriesMetrics && countriesMetrics.total_page_views !== undefined
           "
         >
-          <p class="text-body1">
-            <strong>Total Views:</strong>
-            {{ countriesMetrics.total_page_views }}
-            <strong>Total Visitors:</strong>
-            {{ countriesMetrics.total_unique_visitors }}
-          </p>
-
           <q-table
             flat
             bordered
-            :rows="countriesMetrics.country_rankings"
+            :rows="[
+              {
+                country: 'TOTAL',
+                unique_visitors: countriesMetrics.total_unique_visitors,
+                page_views: countriesMetrics.total_page_views
+              },
+              ...countriesMetrics.country_rankings
+            ]"
             :columns="countryColumns"
             row-key="country"
             hide-pagination
@@ -134,15 +134,20 @@
         </div>
 
         <div v-if="urlMetrics && urlMetrics.total_page_views !== undefined">
-          <p class="text-body1">
-            <strong>Total Visitors:</strong>
-            {{ urlMetrics.total_unique_visitors }}
-          </p>
-
           <q-table
             flat
             bordered
-            :rows="urlMetrics.url_rankings"
+            :rows="[
+              {
+                url: 'TOTAL',
+                views: urlMetrics.total_page_views,
+                unique_views: urlMetrics.total_unique_visitors,
+                avg_speed: null,
+                error_count: null,
+                error_rate: null
+              },
+              ...urlMetrics.url_rankings
+            ]"
             :columns="urlColumns"
             row-key="url"
             hide-pagination
