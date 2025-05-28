@@ -103,23 +103,12 @@
                   dense
                   flat
                   :icon="props.row.expanded ? 'remove' : 'add'"
-                  @click="
-                    async () => {
-                      props.row.expanded = !props.row.expanded;
-                      if (
-                        props.row.expanded &&
-                        !countryUrlData[props.row.country]
-                      ) {
-                        await fetchCountryUrls(props.row.country);
-                      }
-                    }
-                  "
+                  @click="toggleRowExpansion(props.row)"
                 />
               </q-td>
             </template>
             <template v-slot:body-expand="props">
               <q-tr v-if="props.row.expanded">
-                testing
                 <q-td colspan="100%">
                   <div v-if="countryUrlData[props.row.country]">
                     <q-table
@@ -323,6 +312,13 @@ export default {
       } catch (err) {
         console.error('Error fetching country URLs:', err);
         this.error = `Failed to fetch URLs for ${country}.`;
+      }
+    },
+
+    async toggleRowExpansion(row) {
+      row.expanded = !row.expanded;
+      if (row.expanded && !this.countryUrlData[row.country]) {
+        await this.fetchCountryUrls(row.country);
       }
     },
 
