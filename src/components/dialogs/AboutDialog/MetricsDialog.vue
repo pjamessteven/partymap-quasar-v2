@@ -78,11 +78,11 @@
                 country: 'Total',
                 unique_visitors: countriesMetrics.total_unique_visitors,
                 page_views: countriesMetrics.total_page_views,
-                expanded: false,
+                expanded: this.expanded['Total'] || false,
               },
               ...countriesMetrics.country_rankings.map((c) => ({
                 ...c,
-                expanded: false,
+                expanded: this.expanded[c.country] || false,
               })),
             ]"
             :columns="countryColumns"
@@ -171,7 +171,7 @@ export default {
     const now = dayjs();
     const thirtyDaysAgo = now.subtract(30, 'day');
     return {
-      expanded: {},
+      expanded: {}, // Track expanded state by country name
       countryUrlData: {},
       filters: {
         startDate: thirtyDaysAgo.format('YYYY/MM/DD'),
@@ -316,9 +316,14 @@ export default {
     },
 
     async toggleRowExpansion(row) {
-      row.expanded = !row.expanded;
-      if (row.expanded && !this.countryUrlData[row.country]) {
-        await this.fetchCountryUrls(row.country);
+      // Find the row in our table data and toggle its expanded state
+      const rows = this.countriesMetrics.country_rankings;
+      const index = rows.findIndex(r => r.country === row.country);
+      if (index !== -1) {
+        rows[index].expanded = !rows[index].expanded;
+        if (rows[index].expanded && !this.countryUrlData[row.country]) {
+          await this.fetchCountryUrls(row.country);
+        }
       }
     },
 
