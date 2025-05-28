@@ -60,11 +60,11 @@
             bordered
             :rows="[
               {
-                country: 'TOTAL',
+                country: 'Total',
                 unique_visitors: countriesMetrics.total_unique_visitors,
-                page_views: countriesMetrics.total_page_views
+                page_views: countriesMetrics.total_page_views,
               },
-              ...countriesMetrics.country_rankings
+              ...countriesMetrics.country_rankings,
             ]"
             :columns="countryColumns"
             row-key="country"
@@ -144,9 +144,9 @@
                 unique_views: urlMetrics.total_unique_visitors,
                 avg_speed: null,
                 error_count: null,
-                error_rate: null
+                error_rate: null,
               },
-              ...urlMetrics.url_rankings
+              ...urlMetrics.url_rankings,
             ]"
             :columns="urlColumns"
             row-key="url"
