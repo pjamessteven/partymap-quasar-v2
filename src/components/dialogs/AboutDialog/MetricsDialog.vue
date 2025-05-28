@@ -78,8 +78,12 @@
                 country: 'Total',
                 unique_visitors: countriesMetrics.total_unique_visitors,
                 page_views: countriesMetrics.total_page_views,
+                expanded: false,
               },
-              ...countriesMetrics.country_rankings,
+              ...countriesMetrics.country_rankings.map(c => ({
+                ...c,
+                expanded: false,
+              })),
             ]"
             :columns="countryColumns"
             row-key="country"
@@ -90,6 +94,45 @@
               countriesMetrics.country_rankings.length
             "
           >
+            <template v-slot:body-cell-expanded="props">
+              <q-td :props="props">
+                <q-btn
+                  size="sm"
+                  color="primary"
+                  round
+                  dense
+                  :icon="props.row.expanded ? 'remove' : 'add'"
+                  @click="async () => {
+                    props.row.expanded = !props.row.expanded;
+                    if (props.row.expanded && !countryUrlData[props.row.country]) {
+                      await fetchCountryUrls(props.row.country);
+                    }
+                  }"
+                />
+              </q-td>
+            </template>
+
+            <template v-slot:body-expand="props">
+              <q-tr v-if="props.row.expanded">
+                <q-td colspan="100%">
+                  <div v-if="countryUrlData[props.row.country]">
+                    <q-table
+                      flat
+                      bordered
+                      :rows="countryUrlData[props.row.country]"
+                      :columns="urlColumns"
+                      row-key="url"
+                      hide-pagination
+                      :rows-per-page-options="[0]"
+                    />
+                  </div>
+                  <div v-else class="text-center q-pa-md">
+                    <q-spinner size="sm" color="primary" />
+                    Loading URL data...
+                  </div>
+                </q-td>
+              </q-tr>
+            </template>
             <template v-slot:no-data>
               <q-card-section class="full-width text-center">
                 <q-icon name="public" size="lg" color="grey" />
@@ -214,6 +257,8 @@ export default {
     const now = dayjs();
     const thirtyDaysAgo = now.subtract(30, 'day');
     return {
+      expanded: {},
+      countryUrlData: {},
       filters: {
         startDate: thirtyDaysAgo.format('YYYY/MM/DD'),
         endDate: now.format('YYYY/MM/DD'),
@@ -240,6 +285,13 @@ export default {
 
       // Column definitions for Q-Table
       countryColumns: [
+        {
+          name: 'expanded',
+          label: '',
+          align: 'left',
+          field: 'expanded',
+          sortable: false,
+        },
         {
           name: 'country',
           required: true,
@@ -332,6 +384,23 @@ export default {
       // Use Day.js to parse and format
       return dayjs(isoString).format('YYYY-MM-DD HH:mm:ss'); // Example format, customize as needed
     },
+    async fetchCountryUrls(country) {
+      try {
+        const params = {
+          start_time: this.formatDateToISO(this.filters.startDate),
+          end_time: this.formatDateToISO(this.filters.endDate),
+          limit: 100,
+          country: country === 'Total' ? null : country,
+        };
+
+        const response = await getUrlMetrics(params);
+        this.countryUrlData[country] = response.data.url_rankings;
+      } catch (err) {
+        console.error('Error fetching country URLs:', err);
+        this.error = `Failed to fetch URLs for ${country}.`;
+      }
+    },
+
     async fetchMetrics() {
       this.loading = true;
       this.error = null;
