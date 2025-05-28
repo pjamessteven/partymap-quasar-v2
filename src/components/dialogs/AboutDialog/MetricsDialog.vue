@@ -308,7 +308,11 @@ export default {
         };
 
         const response = await getUrlMetrics(params);
-        this.countryUrlData[country] = response.data.url_rankings;
+        // Update countryUrlData reactively
+        this.countryUrlData = {
+          ...this.countryUrlData,
+          [country]: response.data.url_rankings
+        };
       } catch (err) {
         console.error('Error fetching country URLs:', err);
         this.error = `Failed to fetch URLs for ${country}.`;
@@ -317,12 +321,18 @@ export default {
 
     async toggleRowExpansion(row) {
       const country = row.country;
+      const isExpanding = !this.expanded[country];
+      
+      // Update expanded state reactively
       this.expanded = {
         ...this.expanded,
-        [country]: !this.expanded[country]
+        [country]: isExpanding
       };
-      if (this.expanded[country] && !this.countryUrlData[country]) {
+
+      if (isExpanding && !this.countryUrlData[country]) {
         await this.fetchCountryUrls(country);
+        // Force update to ensure the table re-renders with new data
+        this.$forceUpdate();
       }
     },
 
