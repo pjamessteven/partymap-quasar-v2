@@ -78,11 +78,11 @@
                 country: 'Total',
                 unique_visitors: countriesMetrics.total_unique_visitors,
                 page_views: countriesMetrics.total_page_views,
-                expanded: this.expanded['Total'] || false,
+                expanded: !!this.expanded['Total'],
               },
               ...countriesMetrics.country_rankings.map((c) => ({
                 ...c,
-                expanded: this.expanded[c.country] || false,
+                expanded: !!this.expanded[c.country],
               })),
             ]"
             :columns="countryColumns"
@@ -316,14 +316,10 @@ export default {
     },
 
     async toggleRowExpansion(row) {
-      // Find the row in our table data and toggle its expanded state
-      const rows = this.countriesMetrics.country_rankings;
-      const index = rows.findIndex(r => r.country === row.country);
-      if (index !== -1) {
-        rows[index].expanded = !rows[index].expanded;
-        if (rows[index].expanded && !this.countryUrlData[row.country]) {
-          await this.fetchCountryUrls(row.country);
-        }
+      const country = row.country;
+      this.$set(this.expanded, country, !this.expanded[country]);
+      if (this.expanded[country] && !this.countryUrlData[country]) {
+        await this.fetchCountryUrls(country);
       }
     },
 
