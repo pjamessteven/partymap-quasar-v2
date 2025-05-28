@@ -56,8 +56,10 @@
           "
         >
           <p class="text-body1">
-            <strong>Total Page Views in Period:</strong>
+            <strong>Total Views:</strong>
             {{ countriesMetrics.total_page_views }}
+            <strong>Total Visitors:</strong>
+            {{ countriesMetrics.total_unique_visitors }}
           </p>
 
           <q-table
@@ -123,7 +125,7 @@
           <div class="col-12 col-sm-4">
             <q-select
               filled
-              v-model="filters.sortOrder"
+              v-model="filters.desc"
               label="Sort Order"
               :options="sortOrderOptions"
               dense
@@ -192,7 +194,7 @@ export default {
         endDate: now.format('YYYY/MM/DD'),
         limit: 10,
         sortBy: 'views',
-        sortOrder: 'desc',
+        desc: true,
       },
       loading: false,
       error: false,
@@ -207,8 +209,8 @@ export default {
         { label: 'URL', value: 'url' },
       ],
       sortOrderOptions: [
-        { label: 'Descending', value: 'desc' },
-        { label: 'Ascending', value: 'asc' },
+        { label: 'Descending', value: true },
+        { label: 'Ascending', value: false },
       ],
 
       // Column definitions for Q-Table
@@ -222,10 +224,17 @@ export default {
           sortable: true,
         },
         {
+          name: 'visitors',
+          label: 'Visitors',
+          align: 'right',
+          field: 'unique_visitors',
+          sortable: true,
+        },
+        {
           name: 'views',
           label: 'Views',
           align: 'right',
-          field: 'views',
+          field: 'page_views',
           sortable: true,
         },
       ],
@@ -310,13 +319,13 @@ export default {
           end_time: this.formatDateToISO(this.filters.endDate),
           limit: this.filters.limit,
           sort_by: this.filters.sortBy,
-          sort_order: this.filters.sortOrder,
+          desc: this.filters.desc,
         };
 
         const paramsCountries = {
           start_time: this.formatDateToISO(this.filters.startDate),
           end_time: this.formatDateToISO(this.filters.endDate),
-          sort_order: this.filters.sortOrder,
+          desc: this.filters.desc,
         };
 
         // Make the API request
