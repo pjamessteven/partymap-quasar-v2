@@ -39,6 +39,19 @@
             :loading="loading"
           />
         </div>
+
+        <div v-if="countriesMetrics && countriesMetrics.country_rankings?.length" class="q-mt-lg">
+          <div class="text-h6 q-mb-md">Visitor Country Distribution</div>
+          <q-card flat bordered>
+            <q-card-section>
+              <Pie
+                :chart-data="chartData"
+                :chart-options="chartOptions"
+                css-classes="chart-container"
+              />
+            </q-card-section>
+          </q-card>
+        </div>
       </div>
 
       <div class="q-my-md">
@@ -184,12 +197,16 @@
 <script>
 import { default as dayjs } from 'dayjs';
 import { getUrlMetrics, getCountryMetrics } from 'src/api';
+import { Pie } from 'vue-chartjs';
+import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
+
+ChartJS.register(ArcElement, Tooltip, Legend);
 import { mapState } from 'pinia';
 import { useAuthStore } from 'src/stores/auth';
 
 export default {
   name: 'MetricsDialog',
-  components: {},
+  components: { Pie },
   data() {
     const now = dayjs();
     const thirtyDaysAgo = now.subtract(30, 'day');
@@ -385,11 +402,56 @@ export default {
       return this.$route;
     },
     ...mapState(useAuthStore, ['currentUserIsStaff']),
+    chartData() {
+      if (!this.countriesMetrics?.country_rankings) return null;
+      
+      const countries = this.countriesMetrics.country_rankings.map(item => item.country);
+      const visitors = this.countriesMetrics.country_rankings.map(item => item.unique_visitors);
+      
+      return {
+        labels: countries,
+        datasets: [
+          {
+            backgroundColor: [
+              '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', 
+              '#FF9F40', '#8AC24A', '#607D8B', '#E91E63', '#9C27B0'
+            ],
+            data: visitors
+          }
+        ]
+      };
+    },
+    chartOptions() {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'right',
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                const label = context.label || '';
+                const value = context.raw || 0;
+                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                const percentage = Math.round((value / total) * 100);
+                return `${label}: ${value} (${percentage}%)`;
+              }
+            }
+          }
+        }
+      };
+    }
   },
 };
 </script>
 
 <style lang="scss">
+.chart-container {
+  height: 400px;
+  width: 100%;
+}
 .about-dialog {
   max-height: 680px !important;
   .header {
