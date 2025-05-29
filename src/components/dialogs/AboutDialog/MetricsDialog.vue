@@ -40,114 +40,142 @@
           />
         </div>
       </div>
-      <div
-        v-if="countriesMetrics && countriesMetrics.country_rankings?.length"
-        class="q-mt-lg flex column"
-      >
-        <div class="text-h6 q-mb-md">Visitor Country Distribution</div>
-        <q-card flat bordered>
-          <q-card-section>
-            <Pie
-              style="max-width: 80vw"
-              :data="chartData"
-              :options="chartOptions"
-              css-classes="chart-container"
-            />
-          </q-card-section>
-        </q-card>
-      </div>
-      <div class="q-my-md">
-        <q-inner-loading :showing="loading && !countriesMetrics">
-          <q-spinner size="50px" color="primary" />
-        </q-inner-loading>
-
-        <div v-if="error" class="text-negative q-mb-md">
-          {{ error }}
-        </div>
-
+      <div class="flex column q-gutter-md q-mt-sm">
         <div
-          v-if="
-            countriesMetrics && countriesMetrics.total_page_views !== undefined
-          "
+          v-if="countriesMetrics && countriesMetrics.country_rankings?.length"
+          class="flex column"
         >
-          <q-table
-            flat
-            bordered
-            :rows="[
-              {
-                country: 'Total',
-                unique_visitors: countriesMetrics.total_unique_visitors,
-                page_views: countriesMetrics.total_page_views,
-                expanded: !!this.expanded['Total'],
-              },
-              ...countriesMetrics.country_rankings.map((c) => ({
-                ...c,
-                expanded: !!this.expanded[c.country],
-              })),
-            ]"
-            :columns="countryColumns"
-            row-key="country"
-            hide-pagination
-            :rows-per-page-options="[0]"
+          <q-card bordered flat style="max-width: 400px">
+            <div class="text-h6 text-center q-pa-md">
+              Visitor Country Distribution
+            </div>
+
+            <q-card-section>
+              <Pie
+                :data="chartData"
+                :options="chartOptions"
+                css-classes="chart-container"
+              />
+            </q-card-section>
+          </q-card>
+        </div>
+        <div class="q-my-md grow">
+          <q-inner-loading :showing="loading && !countriesMetrics">
+            <q-spinner size="50px" color="primary" />
+          </q-inner-loading>
+
+          <div v-if="error" class="text-negative q-mb-md">
+            {{ error }}
+          </div>
+
+          <div
             v-if="
-              countriesMetrics.country_rankings &&
-              countriesMetrics.country_rankings.length
+              countriesMetrics &&
+              countriesMetrics.total_page_views !== undefined
             "
           >
-            <template v-slot:body-cell-expanded="props">
-              <q-td :props="props">
-                <q-btn
-                  size="sm"
-                  color="primary"
-                  round
-                  dense
-                  flat
-                  :icon="props.row.expanded ? 'remove' : 'add'"
-                  @click="toggleRowExpansion(props.row)"
-                />
-              </q-td>
-            </template>
-            <template v-slot:body-expand="props">
-              <q-tr v-if="props.row.expanded">
-                <q-td colspan="100%">
-                  <div v-if="countryUrlData[props.row.country]">
-                    <q-table
+            <q-table
+              flat
+              bordered
+              :rows="[
+                {
+                  country: 'Total',
+                  unique_visitors: countriesMetrics.total_unique_visitors,
+                  page_views: countriesMetrics.total_page_views,
+                },
+                ...countriesMetrics.country_rankings.map((c) => ({
+                  ...c,
+                })),
+              ]"
+              :columns="countryColumns"
+              row-key="country"
+              hide-pagination
+              :rows-per-page-options="[0]"
+              v-if="
+                countriesMetrics.country_rankings &&
+                countriesMetrics.country_rankings.length
+              "
+            >
+              <template v-slot:header="props">
+                <q-tr :props="props">
+                  <q-th auto-width />
+                  <q-th
+                    v-for="col in props.cols"
+                    :key="col.name"
+                    :props="props"
+                  >
+                    {{ col.label }}
+                  </q-th>
+                </q-tr>
+              </template>
+              <template v-slot:body="props">
+                <q-tr :props="props">
+                  <q-td auto-width>
+                    <q-btn
+                      size="sm"
+                      round
                       flat
-                      bordered
-                      :rows="countryUrlData[props.row.country]"
-                      :columns="urlColumns"
-                      row-key="url"
-                      hide-pagination
-                      :rows-per-page-options="[0]"
+                      dense
+                      @click="toggleRowExpansion(props)"
+                      :icon="props.expand ? 'remove' : 'add'"
                     />
+                  </q-td>
+                  <q-td
+                    v-for="col in props.cols"
+                    :key="col.name"
+                    :props="props"
+                  >
+                    {{ col.value }}
+                  </q-td>
+                </q-tr>
+                <q-tr v-if="props.expand">
+                  <q-td colspan="100%">
+                    <div v-if="countryUrlData[props.row.country]">
+                      <q-table
+                        flat
+                        bordered
+                        :rows="countryUrlData[props.row.country]"
+                        :columns="urlColumns"
+                        row-key="url"
+                        hide-pagination
+                        :rows-per-page-options="[0]"
+                      >
+                        <template v-slot:body-cell-url="props">
+                          <td>
+                            <a :href="props.row.url">{{ props.row.name }}</a>
+                            ({{ props.row.type }})
+                          </td>
+                        </template></q-table
+                      >
+                    </div>
+                    <div v-else class="text-center q-pa-md">
+                      <q-spinner size="sm" color="primary" />
+                      Loading URL data...
+                    </div>
+                  </q-td>
+                </q-tr>
+              </template>
+              <template v-slot:no-data>
+                <q-card-section class="full-width text-center">
+                  <q-icon name="public" size="lg" color="grey" />
+                  <div class="text-grey q-mt-sm">
+                    No country data available for the selected period.
                   </div>
-                  <div v-else class="text-center q-pa-md">
-                    <q-spinner size="sm" color="primary" />
-                    Loading URL data...
-                  </div>
-                </q-td>
-              </q-tr>
-            </template>
-            <template v-slot:no-data>
-              <q-card-section class="full-width text-center">
-                <q-icon name="public" size="lg" color="grey" />
-                <div class="text-grey q-mt-sm">
-                  No country data available for the selected period.
-                </div>
-              </q-card-section>
-            </template>
-          </q-table>
-          <p v-else class="text-grey-7 q-mt-md">
-            No country data available for the selected period.
-          </p>
-        </div>
-        <div v-else-if="!loading && !error">
-          <q-card-section class="full-width text-center">
-            <q-icon name="public" size="lg" color="grey" />
-            <div class="text-grey q-mt-sm">
-              Click 'Refresh Metrics' to load country data.
-            </div>
-          </q-card-section>
+                </q-card-section>
+              </template>
+            </q-table>
+            <p v-else class="text-grey-7 q-mt-md">
+              No country data available for the selected period.
+            </p>
+          </div>
+          <div v-else-if="!loading && !error">
+            <q-card-section class="full-width text-center">
+              <q-icon name="public" size="lg" color="grey" />
+              <div class="text-grey q-mt-sm">
+                Click 'Refresh Metrics' to load country data.
+              </div>
+            </q-card-section>
+          </div>
         </div>
       </div>
     </q-card-section>
@@ -171,7 +199,6 @@ export default {
     const now = dayjs();
     const thirtyDaysAgo = now.subtract(30, 'day');
     return {
-      expanded: {}, // Track expanded state by country name
       countryUrlData: {},
       filters: {
         startDate: thirtyDaysAgo.format('YYYY/MM/DD'),
@@ -199,13 +226,6 @@ export default {
 
       // Column definitions for Q-Table
       countryColumns: [
-        {
-          name: 'expanded',
-          label: '',
-          align: 'left',
-          field: 'expanded',
-          sortable: false,
-        },
         {
           name: 'country',
           required: true,
@@ -305,13 +325,15 @@ export default {
           end_time: this.formatDateToISO(this.filters.endDate),
           limit: 100,
           country: country === 'Total' ? null : country,
+          sort: 'views',
+          desc: true,
         };
 
         const response = await getUrlMetrics(params);
         // Update countryUrlData reactively
         this.countryUrlData = {
           ...this.countryUrlData,
-          [country]: response.data.url_rankings
+          [country]: response.data.url_rankings,
         };
       } catch (err) {
         console.error('Error fetching country URLs:', err);
@@ -319,17 +341,11 @@ export default {
       }
     },
 
-    async toggleRowExpansion(row) {
-      const country = row.country;
-      const isExpanding = !this.expanded[country];
-      
-      // Update expanded state reactively
-      this.expanded = {
-        ...this.expanded,
-        [country]: isExpanding
-      };
+    async toggleRowExpansion(props) {
+      const country = props.row.country;
+      props.expand = !props.expand;
 
-      if (isExpanding && !this.countryUrlData[country]) {
+      if (props.expand && !this.countryUrlData[country]) {
         await this.fetchCountryUrls(country);
         // Force update to ensure the table re-renders with new data
         this.$forceUpdate();
@@ -342,15 +358,7 @@ export default {
       this.urlMetrics = null;
       this.countriesMetrics = null;
       try {
-        // Construct query parameters
-        const paramsUrls = {
-          start_time: this.formatDateToISO(this.filters.startDate),
-          end_time: this.formatDateToISO(this.filters.endDate),
-          limit: this.filters.limit,
-          sort_by: this.filters.sortBy,
-          desc: this.filters.desc,
-        };
-
+        this.countryUrlData = {};
         const paramsCountries = {
           start_time: this.formatDateToISO(this.filters.startDate),
           end_time: this.formatDateToISO(this.filters.endDate),
