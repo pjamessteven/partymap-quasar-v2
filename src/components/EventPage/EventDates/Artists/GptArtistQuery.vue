@@ -115,7 +115,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref, defineProps, withDefaults, computed } from 'vue';
+import { ref, computed } from 'vue';
 
 import {
   getArtistsRequest,
@@ -146,7 +146,7 @@ const gettingMbidForIndex = ref<number | null>(null);
 const showHidden = ref(false);
 
 const artistsWithId = computed(() =>
-  results.value.filter((x: any) => !!x.mbid || !!x.id)
+  results.value.filter((x: any) => !!x.mbid || !!x.id),
 );
 
 const replaceArtist = (index: number, artist: any) => {
@@ -162,7 +162,7 @@ const deleteArtist = (index: number) => {
 const save = () => {
   emit(
     'save',
-    results.value.map((x: any) => ({ name: x.name, mbid: x.mbid }))
+    results.value.map((x: any) => ({ name: x.name, mbid: x.mbid })),
   );
   results.value = [];
 };
@@ -174,7 +174,7 @@ const load = async () => {
   try {
     const response = await getGptArtists(
       { name: props.name, country: props.country, year: props.year + '' },
-      abortController.value.signal
+      abortController.value.signal,
     );
     const artists = response.data?.data?.outputs?.artists;
     if (artists && artists?.length > 0) {
@@ -215,11 +215,11 @@ const triggerMbidAutoLookups = async () => {
         .filter(
           (x: any) =>
             pmResponse.data.items.findIndex((y: any) => y.mbid === x.mbid) ===
-            -1
+            -1,
         );
       const searchResults = [...pmResponse.data.items, ...mappedResponse];
       const matches = searchResults.filter(
-        (x) => x.name.toLowerCase() === artist.name.toLowerCase()
+        (x) => x.name.toLowerCase() === artist.name.toLowerCase(),
       );
       console.log('matches', matches);
       if (matches.length === 1) {

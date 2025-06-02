@@ -114,7 +114,7 @@ export default {
     async search(query) {
       console.log(process.env.CLIENT);
       if (process.env.CLIENT) {
-        import('leaflet-geosearch')
+        await import('leaflet-geosearch')
           .then(async ({ OpenStreetMapProvider }) => {
             if (query?.length > 0) {
               this.loading = true;

@@ -11,15 +11,15 @@
 // It's highly recommended to change the default colors
 // to match your app's branding.
 // Tip: Use the "Theme Builder" on Quasar's documentation website.
-
+@use 'sass:color';
 $primary: #1976d2;
-$secondary: transparentize(cornflowerblue, 0.5);
+$secondary: color.adjust(cornflowerblue, $alpha: -0.5);
 $accent: #c2426f;
 
 $dark: #000000;
 
-$positive: transparentize(green, 0.3);
-$negative: transparentize(red, 0.3);
+$positive: color.adjust(green, $alpha: -0.5);
+$negative: color.adjust(red, $alpha: -0.3);
 $info: #ffffff;
 $warning: #ffffff;
 

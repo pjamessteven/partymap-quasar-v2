@@ -86,9 +86,9 @@ export default defineConfig(function (/* ctx */) {
       open: true, // opens browser window automatically
       proxy: {
         '/api': {
-          // target: 'https://api.partymap.com/', // Replace with your production server's URL
+          target: 'https://api.partymap.com/', // Replace with your production server's URL
           //          target: 'http://192.168.30.56:5000',
-          target: 'http://localhost:5000',
+          //target: 'http://localhost:5000',
           //target: 'http://172.20.10.2:5000',
           changeOrigin: true,
           pathRewrite: {
@@ -100,6 +100,7 @@ export default defineConfig(function (/* ctx */) {
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#framework
     framework: {
+      cssAdon: true,
       config: { notify: { position: 'top' } },
 
       // iconSet: 'material-icons', // Quasar icon set

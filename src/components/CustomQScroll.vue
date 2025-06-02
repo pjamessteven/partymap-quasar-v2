@@ -17,8 +17,6 @@
 </template>
 
 <script>
-import { JsonProvider } from 'leaflet-geosearch';
-
 export default {
   props: {
     disableScroll: Boolean,
