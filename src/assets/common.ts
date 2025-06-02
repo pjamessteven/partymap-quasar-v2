@@ -78,7 +78,7 @@ export default {
     return minutes + ':' + seconds;
   },
   timeAgo: function (utcDate) {
-    return dayjs.tz(utcDate).fromNow();
+    return dayjs.utc(utcDate).fromNow();
 
     // TIMESTAMP STRING MUST END WITH Z
 

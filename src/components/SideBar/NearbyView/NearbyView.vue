@@ -360,6 +360,8 @@
                     </div>
                   </div>
                   <TagExplorer
+                    :showSelected="true"
+                    style="max-height: 138px; overflow: hidden"
                     mode="nearby"
                     :class="$q.screen.gt.sm ? 'q-px-lg q-mb-sm' : 'q-pl-md q'"
                   />
@@ -373,6 +375,8 @@
                     <div>{{ $t('nearby_view.hot_tags_around_world') }}</div>
                   </div>
                   <TagExplorer
+                    :showSelected="true"
+                    style="max-height: 138px; overflow: hidden"
                     mode="all"
                     :class="$q.screen.gt.sm ? 'q-px-lg q-mb-sm' : 'q-pl-md  '"
                   />
@@ -403,14 +407,14 @@
                   </div>
 
                   <ArtistsComponent
-                    :size="$q.screen.gt.sm ? 'lg' : $q.screen.sm ? 'lg' : 'lg'"
+                    :size="$q.screen.gt.sm ? 'lg' : $q.screen.sm ? 'lg' : 'md'"
                     :artists="nearbyArtists"
                     :hasNext="nearbyArtistsHasNext"
                     :loadMore="debouncedLoadNearbyArtists"
                     :style="
                       $q.screen.gt.sm
                         ? 'margin-bottom: -16px; '
-                        : 'margin-bottom: -8px; margin-top: -8px'
+                        : 'margin-bottom: -8px;'
                     "
                   />
                 </div>
@@ -445,11 +449,11 @@
                     :artists="artistOptions"
                     :hasNext="artistOptionsHasNext"
                     :loadMore="debouncedLoadArtistOptions"
-                    :size="$q.screen.gt.sm ? 'lg' : 'lg'"
+                    :size="$q.screen.gt.sm ? 'lg' : $q.screen.sm ? 'lg' : 'md'"
                     :style="
                       $q.screen.gt.sm
                         ? 'margin-bottom: -16px; '
-                        : 'margin-bottom: -8px; margin-top: -8px'
+                        : 'margin-bottom: -8px;'
                     "
                   />
                 </div>

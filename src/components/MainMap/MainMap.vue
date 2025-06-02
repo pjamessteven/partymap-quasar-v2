@@ -102,6 +102,19 @@
         <mgl-navigation-control :position="'bottom-right'" v-if="false" />
 
         <mgl-geo-json-source
+          v-if="hoverPoint?.features?.length > 0"
+          source-id="hover-point"
+          :data="hoverPoint"
+          :cluster="false"
+        >
+          <mgl-symbol-layer
+            layer-id="hover-point"
+            :layout="unclusteredPointLayout"
+            :paint="computedPaintStyle"
+          />
+        </mgl-geo-json-source>
+        <mgl-geo-json-source
+          v-if="hoverPoint?.features?.length == 0"
           source-id="points"
           :data="mappedPoints"
           :cluster="true"
@@ -212,8 +225,14 @@ const { t } = useI18n();
 const mapStore = useMapStore();
 const searchStore = useSearchStore();
 
-const { blockUpdates, peekMap, focusMarker, currentMapStyleUrl, mapStyle } =
-  storeToRefs(mapStore);
+const {
+  blockUpdates,
+  peekMap,
+  focusMarker,
+  currentMapStyleUrl,
+  mapStyle,
+  eventDateHoverMarker,
+} = storeToRefs(mapStore);
 
 const { pixelRatio } = useDevicePixelRatio();
 
@@ -248,6 +267,29 @@ const {
 const map = useMap();
 
 const delayedRouteName = ref();
+
+const hoverPoint = computed<FeatureCollection<Geometry>>(() => ({
+  type: 'FeatureCollection',
+  features: eventDateHoverMarker.value
+    ? [
+        {
+          // TODO update type
+          type: 'Feature',
+          properties: {
+            ...eventDateHoverMarker.value,
+            label: eventDateHoverMarker.value.name,
+          },
+          geometry: {
+            type: 'Point',
+            coordinates: [
+              eventDateHoverMarker.value.lng,
+              eventDateHoverMarker.value.lat,
+            ],
+          },
+        },
+      ]
+    : [],
+}));
 
 const mappedPoints = computed<FeatureCollection<Geometry>>(() => ({
   type: 'FeatureCollection',
@@ -369,6 +411,16 @@ onMounted(async () => {
     }
   }
 });
+
+watch(
+  () => eventDateHoverMarker,
+  (to, from) => {
+    if (to) {
+    } else {
+    }
+  },
+  { deep: true },
+);
 
 watch(
   () => $route.name,
@@ -946,7 +998,7 @@ const setFocusMarker = (coords: LngLat) => {
   flyTo({
     center: coords,
     padding: getEventPagePadding(),
-    zoom: currentZoom && currentZoom > 9 ? currentZoom : 9,
+    zoom: currentZoom && currentZoom > 12 ? currentZoom : 12,
   });
 };
 

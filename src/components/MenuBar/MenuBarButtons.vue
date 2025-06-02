@@ -157,11 +157,11 @@
       style="position: relative"
     >
       <q-menu
-        transition-show="jump-down"
-        transition-hide="jump-up"
+        transition-show="slide-left"
+        transition-hide="slide-right"
         anchor="bottom right"
         self="top right"
-        class="main-menu"
+        class="top-controls-menu"
         max-height="100vh"
       >
         <TopControlsMenu />
@@ -239,6 +239,26 @@ export default {
 };
 </script>
 
+<style lang="scss">
+.top-controls-menu {
+  height: 100vh;
+  top: 0px !important;
+  max-height: unset !important;
+  border-radius: unset !important;
+  overflow: hidden !important;
+  border-top: 0px !important;
+  border-right: 0px !important;
+  border-bottom: 0px !important;
+  box-shadow:
+    rgba(60, 64, 67, 0.3) 0px 1px 2px 0px,
+    rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
+  .top-controls {
+    overflow-y: auto;
+    height: 100vh;
+    width: 260px !important;
+  }
+}
+</style>
 <style lang="scss" scoped>
 .body--dark {
   .menubar-content {
@@ -382,6 +402,7 @@ export default {
 .tabs {
   pointer-events: all;
 }
+
 .menubar-content {
   :deep(.q-tabs) {
     .q-tab {

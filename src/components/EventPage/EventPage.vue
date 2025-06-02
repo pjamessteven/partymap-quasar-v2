@@ -591,20 +591,26 @@
                       style="position: relative; z-index: 1"
                     />
 
-                    <SummaryComponent
-                      class="summary-component"
-                      v-if="!!event?.description || !!route.query?.description"
-                      :editing="editing"
+                    <div
+                      class="summary-card flex column"
                       :class="
                         $q.screen.gt.sm ? 'q-pt-sm q-mb-lg' : 'q-pt-lg q-mx-lg'
                       "
-                    />
-
-                    <div
-                      class="tags-wrapper o-080"
-                      :class="$q.screen.gt.sm ? 'q-mb-lg' : 'q-mt-md q-mx-lg'"
                     >
-                      <TagsComponent :small="false" :editing="editing" />
+                      <SummaryComponent
+                        class="summary-component"
+                        v-if="
+                          !!event?.description || !!route.query?.description
+                        "
+                        :editing="editing"
+                      />
+
+                      <div
+                        class="tags-wrapper o-080"
+                        :class="$q.screen.gt.sm ? 'q-mt-lg' : 'q-mt-md q-mb-sm'"
+                      >
+                        <TagsComponent :small="false" :editing="editing" />
+                      </div>
                     </div>
 
                     <div
@@ -1793,15 +1799,18 @@ a {
           //border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
         .main-content {
-          background: $b-2;
+          background: $b-1;
+        }
+        .summary-card {
+          //    background: $bi-2;
         }
         .content {
           :deep(.event-page-header) {
             //   background: $bi-2;
           }
           .main-content {
-            //border: 1px solid #181818 !important;
-            background: $bi-2;
+            border: 1px solid #181818 !important;
+            background: $bi-1;
           }
           .bottom-section {
             background: $bi-1;
@@ -1961,7 +1970,6 @@ a {
                 color: white;
 
                 :deep(.tag) {
-                  //border-color: rgba(255, 255, 255, 0.48) !important;
                   border-color: transparent;
                 }
               }

@@ -299,7 +299,7 @@
                         'q-px-md': $q.screen.lt.md,
                       }"
                     >
-                      <span class="">
+                      <span class="flex justify-between">
                         <span
                           class=""
                           v-if="topTagsInArea?.length && controlTag.length == 0"
@@ -315,9 +315,11 @@
                       </span>
                     </div>
                     <TagExplorer
+                      :showSelected="true"
+                      style="max-height: 138px; overflow: hidden"
                       mode="explore"
                       :class="{
-                        'q-px-lg q-mb-sm': $q.screen.gt.sm,
+                        'q-px-lg q-mb-md': $q.screen.gt.sm,
                         'q-px-md': $q.screen.lt.md,
                       }"
                     />
@@ -344,7 +346,7 @@
                       >
                     </div>
                     <ArtistsComponent
-                      :class="$q.screen.gt.sm ? 'q-mt-md q-mb-md ' : ''"
+                      :class="$q.screen.gt.sm ? 'q-mt-md q-mb-lg ' : ''"
                       :artists="topArtistsInArea"
                       :size="$q.screen.gt.sm ? 'lg' : 'md'"
                     />

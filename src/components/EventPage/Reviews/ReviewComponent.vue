@@ -9,7 +9,7 @@
             params: { username: review.creator.username },
           }"
           >{{ review.creator.username }}</RouterLink
-        >&nbsp;({{ timeAgo(review.created_at) }})
+        >&nbsp;•&nbsp;{{ timeAgo(review.created_at) }}
       </span>
       <q-btn flat icon="mdi-dots-vertical" class="q-px-sm t4" size="sm">
         <q-tooltip

@@ -1,8 +1,13 @@
 <template>
-  <div class="ed-summary flex column" :class="{ transparent: !ed }">
+  <div
+    class="ed-summary flex no-wrap"
+    :class="{ transparent: !ed, row: $q.screen.gt.xs, column: $q.screen.lt.sm }"
+  >
     <div
-      class="flex row no-wrap items-center ellipsis"
-      :class="{ reverse: alignRight }"
+      class="flex no-wrap items-center ellipsis q-mr-md"
+      :class="{
+        reverse: alignRight,
+      }"
     >
       <q-icon
         name="las la-clock"
@@ -11,7 +16,7 @@
         :right="alignRight"
       />
       <div
-        class="flex column"
+        class="flex"
         :class="$q.screen.gt.xs ? 'inter semibold' : 'inter semibold'"
       >
         <div v-if="!!ed" class="flex wrap q-gutter-sm">
@@ -45,13 +50,8 @@
       </div>
     </div>
 
-    <div
-      class="flex row items-baseline no-wrap"
-      style="width: 100%"
-      :class="{ reverse: alignRight }"
-    >
+    <div class="flex row items-center no-wrap" :class="{ reverse: alignRight }">
       <q-icon
-        class="q-mt-xs"
         name="las la-map-marker"
         size="1.25em"
         :left="!alignRight"
@@ -107,6 +107,7 @@ export default {
 .ed-summary {
   opacity: 1;
 
+  white-space: nowrap;
   transition: opacity 1s ease;
   &.transparent {
     opacity: 0;

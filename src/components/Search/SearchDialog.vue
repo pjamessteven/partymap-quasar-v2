@@ -152,9 +152,7 @@
 
             <div
               v-if="
-                Screen.lt.md &&
-                $route.name === 'Explore' &&
-                queryStore.topTagsInArea.length
+                $route.name === 'Explore' && queryStore.topTagsInArea.length
               "
               class="q-px-md search-header metropolis text-h5 bolder q-mt-lg q-mb-md"
             >
@@ -162,15 +160,17 @@
             </div>
             <div
               v-if="
-                Screen.lt.md &&
-                $route.name === 'Explore' &&
-                queryStore.topTagsInArea.length
+                $route.name === 'Explore' && queryStore.topTagsInArea.length
               "
               @click.stop
               class="flex column search-component q-px-md"
               style="width: 100%; position: relative"
             >
-              <TagExplorer mode="explore" @tagSelected="emit('hide')" />
+              <TagExplorer
+                mode="explore"
+                :showSelected="true"
+                @tagSelected="emit('hide')"
+              />
             </div>
 
             <div
@@ -183,10 +183,15 @@
               class="flex column search-component q-px-md q-mb-sm"
               style="width: 100%; min-height: 139px; position: relative"
             >
-              <TagExplorer mode="all" @tagSelected="emit('hide')" />
+              <TagExplorer
+                mode="all"
+                :showSelected="true"
+                @tagSelected="emit('hide')"
+              />
               <InnerLoading
                 :solid="false"
                 v-if="
+                  false &&
                   queryStore.tagOptionsLoading &&
                   queryStore.tagOptions.length == 0
                 "

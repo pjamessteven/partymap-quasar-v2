@@ -31,7 +31,11 @@ export default {
   computed: {
     dateString() {
       if (this.date) {
-        return '' + dayjs(this.date).format('MMMM YYYY');
+        return (
+          this.$t('browse_page.upcoming_events') +
+          ' | ' +
+          dayjs(this.date).format('MMMM YYYY')
+        );
       } else {
         return '';
       }

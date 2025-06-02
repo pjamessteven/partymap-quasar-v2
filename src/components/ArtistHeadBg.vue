@@ -177,6 +177,7 @@ export default {
       align-items: center;
       aspect-ratio: 1 / 1;
       transition: all 0.3s ease;
+
       opacity: 0.9;
       img {
         width: 100%;
@@ -184,6 +185,7 @@ export default {
         object-fit: cover;
         object-position: center;
       }
+      box-shadow: rgba(0, 0, 0, 0.5) 0px 25px 50px -12px;
     }
   }
 

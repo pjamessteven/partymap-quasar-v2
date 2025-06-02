@@ -5,9 +5,9 @@
     v-bind="{ ...$attrs, ...$props }"
     :visible="$q.platform.is.mobile ? false : undefined"
     :class="{
-      'disable-scroll': disableScroll,
       vertical,
       horizontal,
+      'disable-scroll': disableScroll,
     }"
     delay="0"
     @click.stop
@@ -17,13 +17,20 @@
 </template>
 
 <script>
-import { JsonProvider } from 'leaflet-geosearch';
-
 export default {
   props: {
-    disableScroll: Boolean,
-    vertical: Boolean,
-    horizontal: Boolean,
+    disableScroll: {
+      type: Boolean,
+      default: false, // Default value is false
+    },
+    vertical: {
+      type: Boolean,
+      default: false, // Default value is false
+    },
+    horizontal: {
+      type: Boolean,
+      default: false, // Default value is false
+    },
   },
   data() {
     return { isScrolling: null };
@@ -135,12 +142,12 @@ export default {
   :deep(.q-scrollarea__container) {
     scrollbar-width: auto !important;
   }
-  &.horizontal {
+  &.hor {
     :deep(.q-scrollarea__container) {
       overflow-y: hidden !important;
     }
   }
-  &.vertical {
+  &.vert {
     :deep(.q-scrollarea__container) {
       overflow-x: hidden;
     }

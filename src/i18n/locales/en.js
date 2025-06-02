@@ -84,6 +84,7 @@ export default {
     coming_soon: 'Coming soon!',
     all: 'All',
     you: 'You',
+    save_to_list: 'Save to list',
     going: 'Going',
     interested: 'Interested',
     hosting: "Events I'm hosting",
@@ -1244,6 +1245,15 @@ export default {
     delete: 'Delete review',
     delete_photo: 'Delete photo',
     report_photo: 'Report photo',
+  },
+  event_activity: {
+    recent_activity: 'Recent Activity',
+    community: 'Community',
+    share_your_experience:
+      'Share your experience, ask a question or post an update.',
+    create_post: 'Create post',
+    select_date: 'Date',
+    attach_photos: 'Attach photos',
   },
   report: {
     report_event: 'Report event',

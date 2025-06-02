@@ -1,8 +1,17 @@
 <template>
   <div class="top-controls inter">
-    <div>
+    <div class="flex column">
+      <div class="flex row justify-between items-center">
+        <div class="text-h5 metropolis bold q-pl-md"></div>
+        <q-btn
+          v-close-popup
+          icon="mdi-close"
+          class="q-pa-md"
+          style="border-radius: 0px !important"
+          flat
+        />
+      </div>
       <q-item
-        class="q-mt-sm"
         clickable
         v-if="currentUser && $q.screen.lt.sm"
         v-on:click="
@@ -38,7 +47,6 @@
 
       <q-item
         v-if="!currentUser"
-        class="q-mt-sm -item"
         v-ripple
         v-on:click="
           $router.push({
@@ -131,7 +139,7 @@
           <q-icon name="las la-hand-peace" />
         </q-item-section>
         <q-item-section>
-          <q-item-label>{{ $t('sidebar.about') }}</q-item-label>
+          <q-item-label>{{ $t('sidebar.about') }} PartyMap</q-item-label>
         </q-item-section>
       </q-item>
 
