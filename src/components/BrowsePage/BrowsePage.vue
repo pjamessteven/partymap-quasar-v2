@@ -77,62 +77,25 @@
   </div>
 </template>
 
-<script>
-import common from 'assets/common';
-import { mapActions, mapState } from 'pinia';
+<script setup>
+import { ref } from 'vue';
+import { useQuasar } from 'quasar';
 import SolidPage from 'src/components/dialogs/SolidPage.vue';
-import { useBrowseStore } from 'src/stores/browse';
-
-import InnerLoading from 'src/components/InnerLoading.vue';
 import CountryRegionList from './CountryRegionList.vue';
 import CustomQScroll from '../CustomQScroll.vue';
 import TypographyTabs from '../TypographyTabs.vue';
 
-export default {
-  name: 'BrowsePage',
-  components: {
-    SolidPage,
-    InnerLoading,
-    CountryRegionList,
-    CustomQScroll,
-    TypographyTabs,
+defineProps({
+  username: {
+    default: null,
   },
-  props: {
-    username: {
-      default: null,
-    },
-  },
-  data() {
-    return {
-      ready: false,
-      user: null,
-      tab: null,
-      scrollPercent: 0,
-      stickyTabs: false,
-    };
-  },
-  activated() {},
-  async mounted() {},
-  methods: { ...mapActions(useBrowseStore, ['loadEventDates']) },
-  /*
-  watch: {
-    scrollPercent: {
-      handler: function (newv, oldv) {
-        if (oldv > newv) {
-          this.stickyTabs = true;
-        } else {
-          this.stickyTabs = false;
-        }
-      },*/
+});
 
-  computed: {
-    ...mapState(useBrowseStore, ['taggedEvents', 'countries']),
-  },
-  created() {
-    this.timeAgo = common.timeAgo;
-    this.dateUTCToLocal = common.dateUTCToLocal;
-  },
-};
+const $q = useQuasar();
+
+const tab = ref(null);
+const scrollPercent = ref(0);
+const stickyTabs = ref(false);
 </script>
 
 <style lang="scss" scoped>
