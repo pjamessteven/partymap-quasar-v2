@@ -52,7 +52,7 @@
           country: country.short_name,
         },
       }"
-      :ref="`country-${country.short_name}`"
+      :ref="(el) => (countryRefs.value[country.short_name] = el)"
       expand-icon-toggle
       v-for="(country, index) in countries.slice(1)"
       :key="index"
@@ -114,7 +114,7 @@
         </q-item>
         <q-item
           v-for="(region, index) in country.regions?.slice(1)"
-          :ref="`region-${region.long_name}`"
+          :ref="(el) => (regionRefs.value[region.long_name] = el)"
           :key="index"
           clickable
           :to="{
@@ -144,70 +144,69 @@
   <InnerLoading v-else-if="$q.screen.lt.md" />
 </template>
 
-<script>
-import { mapActions, mapState } from 'pinia';
+<script setup>
+import { ref, onMounted, nextTick, onBeforeUpdate } from 'vue';
+import { useRoute } from 'vue-router';
+import { storeToRefs } from 'pinia';
 import { useBrowseStore } from 'src/stores/browse';
 import InnerLoading from 'src/components/InnerLoading.vue';
 import countryCodes from 'src/assets/country-code-emoji';
 
-export default {
-  name: 'BrowsePage',
-  components: {
-    InnerLoading,
-  },
-  props: ['scrollPercentage'], // needs to be defined as BrowsePage router-view will parse to all children, and if not handled will cause performance issues
-  data() {
-    return { expanded: null };
-  },
-  async mounted() {
-    await this.loadCountries();
-    const countryCode = this.$route.params.country;
-    const region = this.$route.params.region;
-    if (countryCode) {
-      await this.loadCountryRegions(countryCode);
-      this.$nextTick(() => {
-        let element = this.$refs[`country-${countryCode}`]?.[0];
-        element?.$el.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start', // 'start', 'center', 'end', or 'nearest'
-        });
+defineProps(['scrollPercentage']);
 
-        if (region) {
-          this.expanded = countryCode;
-          /*
-          setTimeout(() => {
-            const regionElement = this.$refs[`region-${region}`][0];
-            regionElement?.$el.scrollIntoView({
-              behavior: 'smooth',
-              block: 'start', // 'start', 'center', 'end', or 'nearest'
-            });
-          }, 500);
-          */
-        }
+const route = useRoute();
+const browseStore = useBrowseStore();
+const { countries } = storeToRefs(browseStore);
+const { loadCountries, loadCountryRegions } = browseStore;
+
+const expanded = ref(null);
+const countryRefs = ref({});
+const regionRefs = ref({});
+
+onBeforeUpdate(() => {
+  countryRefs.value = {};
+  regionRefs.value = {};
+});
+
+onMounted(async () => {
+  await loadCountries();
+  const countryCode = route.params.country;
+  const region = route.params.region;
+  if (countryCode) {
+    await loadCountryRegions(countryCode);
+    nextTick(() => {
+      let element = countryRefs.value[countryCode];
+      element?.$el.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start', // 'start', 'center', 'end', or 'nearest'
       });
-    }
-  },
-  methods: {
-    ...mapActions(useBrowseStore, ['loadCountries', 'loadCountryRegions']),
-    async clickExpansionItem(country) {
-      if (!country.regions) {
-        await this.loadCountryRegions(country.short_name);
+
+      if (region) {
+        expanded.value = countryCode;
+        /*
+        setTimeout(() => {
+          const regionElement = regionRefs.value[region];
+          regionElement?.$el.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start', // 'start', 'center', 'end', or 'nearest'
+          });
+        }, 500);
+        */
       }
-      if (this.expanded === country.short_name) {
-        this.expanded = null;
-      } else {
-        this.expanded = country.short_name;
-      }
-    },
-  },
-  watch: {},
-  computed: {
-    ...mapState(useBrowseStore, ['countries']),
-  },
-  created() {
-    this.countryCodes = countryCodes;
-  },
-};
+    });
+  }
+});
+
+async function clickExpansionItem(country) {
+  if (!country.regions) {
+    await loadCountryRegions(country.short_name);
+  }
+  if (expanded.value === country.short_name) {
+    expanded.value = null;
+  } else {
+    expanded.value = country.short_name;
+  }
+}
 </script>
 
 <style lang="scss" scoped>
