@@ -232,20 +232,23 @@
         transition-show="jump-up"
         transition-hide="jump-down"
       >
-        <FeedbackDialog @closeDialog="showFeedbackDialog = false" />
+        <component
+          v-if="FeedbackDialog"
+          :is="FeedbackDialog"
+          @closeDialog="showFeedbackDialog = false"
+        />
       </BackdropBlurDialog>
       <BackdropBlurDialog
         v-model="showAboutDialog"
         transition-show="jump-up"
         transition-hide="jump-down"
       >
-        <AboutDialog />
+        <component v-if="AboutDialog" :is="AboutDialog" />
       </BackdropBlurDialog>
     </div>
   </div>
 </template>
 <script>
-import { defineAsyncComponent, hydrateOnIdle } from 'vue';
 import { mapActions, mapState, mapWritableState } from 'pinia';
 import { useAuthStore } from 'src/stores/auth';
 import { useMainStore } from 'src/stores/main';
@@ -256,13 +259,6 @@ import BackdropBlurDialog from '../BackdropBlurDialog.vue';
 export default {
   name: 'TopControlsMenu',
   components: {
-    FeedbackDialog: defineAsyncComponent(
-      () => import('components/dialogs/FeedbackDialog.vue'),
-    ),
-    AboutDialog: defineAsyncComponent({
-      loader: () => import('components/dialogs/AboutDialog/AboutDialog.vue'),
-      hydrate: hydrateOnIdle(200),
-    }),
     BackdropBlurDialog,
   },
   data() {
@@ -271,6 +267,9 @@ export default {
       mobilePosterView: false,
       showFeedbackDialog: false,
       showAboutDialog: false,
+      FeedbackDialog: null,
+      AboutDialog: null,
+      AddEventDialog: null,
       darkModeOptions: [
         { label: this.$t('top_controls.auto'), value: 'auto' },
 
@@ -306,12 +305,13 @@ export default {
       this.logoutLoading = false;
     },
     showAddEventDialog() {
+      if (!this.AddEventDialog) {
+        return;
+      }
       this.$q
         .dialog({
           parent: this,
-          component: defineAsyncComponent(
-            () => import('components/dialogs/AddEventDialog.vue'),
-          ),
+          component: this.AddEventDialog,
         })
         .onOk((data) => {
           if (!this.currentUser && data.host) {
@@ -368,10 +368,19 @@ export default {
       this.mobilePosterView = true;
     }
   },
-  created() {
+  async created() {
     this.setI18nLanguage = setI18nLanguage;
     this.loadLocaleMessages = loadLocaleMessages;
     this.supportedLocales = supportedLocales;
+
+    const [feedback, about, addEvent] = await Promise.all([
+      import('components/dialogs/FeedbackDialog.vue'),
+      import('components/dialogs/AboutDialog/AboutDialog.vue'),
+      import('components/dialogs/AddEventDialog.vue'),
+    ]);
+    this.FeedbackDialog = feedback.default;
+    this.AboutDialog = about.default;
+    this.AddEventDialog = addEvent.default;
   },
 };
 </script>
