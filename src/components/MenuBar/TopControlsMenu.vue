@@ -245,7 +245,7 @@
   </div>
 </template>
 <script>
-import { defineAsyncComponent } from 'vue';
+import { defineAsyncComponent, hydrateOnIdle } from 'vue';
 import { mapActions, mapState, mapWritableState } from 'pinia';
 import { useAuthStore } from 'src/stores/auth';
 import { useMainStore } from 'src/stores/main';
@@ -256,12 +256,13 @@ import BackdropBlurDialog from '../BackdropBlurDialog.vue';
 export default {
   name: 'TopControlsMenu',
   components: {
-    FeedbackDialog: defineAsyncComponent(() =>
-      import('components/dialogs/FeedbackDialog.vue')
+    FeedbackDialog: defineAsyncComponent(
+      () => import('components/dialogs/FeedbackDialog.vue'),
     ),
-    AboutDialog: defineAsyncComponent(() =>
-      import('components/dialogs/AboutDialog/AboutDialog.vue')
-    ),
+    AboutDialog: defineAsyncComponent({
+      loader: () => import('components/dialogs/AboutDialog/AboutDialog.vue'),
+      hydrate: hydrateOnIdle(200),
+    }),
     BackdropBlurDialog,
   },
   data() {
@@ -308,8 +309,8 @@ export default {
       this.$q
         .dialog({
           parent: this,
-          component: defineAsyncComponent(() =>
-            import('components/dialogs/AddEventDialog.vue')
+          component: defineAsyncComponent(
+            () => import('components/dialogs/AddEventDialog.vue'),
           ),
         })
         .onOk((data) => {
