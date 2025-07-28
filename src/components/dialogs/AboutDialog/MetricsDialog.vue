@@ -7,30 +7,32 @@
     </q-card-section>
 
     <q-card-section class="t2 dialog-card-content q-pa-md">
-      <div class="row no-wrap q-col-gutter-md">
-        <div class="col-12 col-md-5">
+      <q-card bordered flat class="q-pa-md">
+        <div class="text-h6 q-mb-md">Select Date Range:</div>
+
+        <div class="flex row items-center q-gutter-sm">
           <q-input
-            filled
+            style="width: 120px"
             dense
             label="from"
+            hide-bottom-space
             v-model="filters.startDate"
             mask="date"
             :rules="['date']"
           >
           </q-input>
-        </div>
-        <div class="col-12 col-md-5">
+
           <q-input
+            style="width: 120px"
             label="to"
-            filled
             dense
+            hide-bottom-space
             v-model="filters.endDate"
             mask="date"
             :rules="['date']"
           >
           </q-input>
-        </div>
-        <div class="col-12 col-md-2">
+
           <q-btn
             color="primary"
             flat
@@ -39,8 +41,8 @@
             :loading="loading"
           />
         </div>
-      </div>
-      <div class="flex column q-gutter-md q-mt-sm">
+      </q-card>
+      <div class="q-gutter-md flex graph-and-table q-mt-sm">
         <div
           v-if="countriesMetrics && countriesMetrics.country_rankings?.length"
           class="flex column"
@@ -68,12 +70,17 @@
             {{ error }}
           </div>
 
-          <div
+          <q-card
+            bordered
+            flat
             v-if="
               countriesMetrics &&
               countriesMetrics.total_page_views !== undefined
             "
           >
+            <div class="text-h6 text-center q-pa-md">
+              Top pages and interactions by country
+            </div>
             <q-table
               flat
               bordered
@@ -137,12 +144,14 @@
                         :rows="countryUrlData[props.row.country]"
                         :columns="urlColumns"
                         row-key="url"
-                        hide-pagination
+                        @request="onRequest"
                         :rows-per-page-options="[0]"
                       >
                         <template v-slot:body-cell-url="props">
                           <td>
-                            <a :href="props.row.url">{{ props.row.name }}</a>
+                            <a :href="props.row.display_url || props.row.url">{{
+                              props.row.name || props.row.url
+                            }}</a>
                             ({{ props.row.type }})
                           </td>
                         </template></q-table
@@ -167,7 +176,7 @@
             <p v-else class="text-grey-7 q-mt-md">
               No country data available for the selected period.
             </p>
-          </div>
+          </q-card>
           <div v-else-if="!loading && !error">
             <q-card-section class="full-width text-center">
               <q-icon name="public" size="lg" color="grey" />
@@ -196,7 +205,7 @@ export default {
   name: 'MetricsDialog',
   components: { Pie },
   data() {
-    const now = dayjs();
+    const now = dayjs().add(1, 'day');
     const thirtyDaysAgo = now.subtract(30, 'day');
     return {
       countryUrlData: {},
@@ -212,8 +221,9 @@ export default {
       urlMetrics: null,
       countriesMetrics: null,
       // Options for Q-Select components
+
       sortByOptions: [
-        { label: 'Views', value: 'views' },
+        { label: 'Interactions', value: 'views' },
         { label: 'Unique Views', value: 'unique_views' },
         { label: 'Average Speed', value: 'avg_speed' },
         { label: 'Error Rate', value: 'error_rate' },
@@ -243,7 +253,7 @@ export default {
         },
         {
           name: 'views',
-          label: 'Views',
+          label: 'Interactions',
           align: 'right',
           field: 'page_views',
           sortable: true,
@@ -318,6 +328,9 @@ export default {
       // Use Day.js to parse and format
       return dayjs(isoString).format('YYYY-MM-DD HH:mm:ss'); // Example format, customize as needed
     },
+    sortCountryUrlData(rows, sortBy, descending) {
+      console.log(col);
+    },
     async fetchCountryUrls(country) {
       try {
         const params = {
@@ -325,7 +338,7 @@ export default {
           end_time: this.formatDateToISO(this.filters.endDate),
           limit: 100,
           country: country === 'Total' ? null : country,
-          sort: 'views',
+          sort: 'unique_views',
           desc: true,
         };
 
@@ -351,7 +364,9 @@ export default {
         this.$forceUpdate();
       }
     },
-
+    onRequest(props) {
+      console.log(props);
+    },
     async fetchMetrics() {
       this.loading = true;
       this.error = null;
@@ -450,50 +465,23 @@ export default {
   height: 400px;
   width: 100%;
 }
-.about-dialog {
-  max-height: 680px !important;
+.metrics-dialog {
+  max-width: 100% !important;
+  width: 100% !important;
   .header {
     position: sticky;
     top: 0;
     z-index: 6;
     width: 100%;
   }
-  .polaroid-container {
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    padding: 16px;
-    padding-bottom: 48px;
-    box-shadow: 10px 10px 14px rgba(0, 0, 0, 0.2);
-    transform: rotate(-7deg) scale(0.8);
-    background: linear-gradient(white, #fafafa);
-    cursor: zoom-in;
-    .image-container {
-      position: relative;
-      .image-overlay {
-        position: absolute;
-        height: 100%;
-        width: 100%;
-        z-index: 2;
-        top: 0px;
-      }
-      .image-attribute {
-        position: absolute;
-        bottom: 0px;
-        right: 0px;
-        z-index: 5;
-        background: black;
-        padding: 2px;
-        margin: 10px;
-        opacity: 0.5;
-        font-size: 8pt;
-        color: white;
-        a {
-          color: white;
-        }
-      }
-    }
+  .graph-and-table {
+    flex-direction: row;
   }
 }
 // sm
 @media only screen and (max-width: 599px) {
+  .graph-and-table {
+    flex-direction: column;
+  }
 }
 </style>

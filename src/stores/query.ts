@@ -144,7 +144,7 @@ export const useQueryStore = defineStore('query', {
 
     tagOptions: [],
     tagOptionsHasNext: false,
-    tagOptionsPerPage: 15,
+    tagOptionsPerPage: 100,
     tagOptionsPage: 1,
     tagOptionsLoading: false,
 
@@ -484,6 +484,7 @@ export const useQueryStore = defineStore('query', {
       }
     },
     async loadTagOptions(query: string | null = null) {
+      if (this.tagOptionsLoading) return;
       try {
         this.tagOptionsLoading = true;
         const response = await getTagRequest({

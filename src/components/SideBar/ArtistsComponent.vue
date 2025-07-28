@@ -9,10 +9,10 @@
       ><div>
         <div
           class="flex row no-wrap q-pr-xl"
-          :class="$q.screen.lt.sm ? 'q-pl-' : 'q-pl-sm'"
+          :class="$q.screen.lt.sm ? 'q-px-md' : 'q-px-lg'"
         >
           <ArtistHead
-            class="artist-head"
+            class="artist-head q-mr-md"
             v-for="artist in $props.artists"
             :key="artist.id"
             :artist="artist"
@@ -37,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import ArtistHead from 'components/ArtistHead.vue';
+import ArtistHead from 'components/ArtistHeadBg.vue';
 import { Artist } from 'src/types/autogen_types';
 import CustomQScroll from 'components/CustomQScroll.vue';
 
@@ -107,7 +107,8 @@ function onScrollMainContent(info: {
   width: 100%;
   overflow: hidden;
   .artist-scroll-area {
-    height: 208px;
+    // margin-top: -15px;
+    height: 198px;
     width: 100%;
     /*
     mask-image: linear-gradient(

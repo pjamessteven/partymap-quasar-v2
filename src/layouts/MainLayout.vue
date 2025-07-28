@@ -10,22 +10,18 @@
       @click="clickOverlay()"
     />
     <div class="main-inner-layout">
-      <MenuBar class="menubar" />
+      <q-no-ssr>
+        <MenuBar class="menubar" />
+      </q-no-ssr>
 
-      <Transition
-        appear
-        :enter-active-class="'animated fadeIn'"
-        :leave-active-class="'animated fadeOut'"
-      >
-        <DesktopSearchComponent
-          class="controls-component"
-          v-if="$route.meta.showControls"
-          :overlayingMap="!showPanelBackground && $route.name === 'Explore'"
-          :class="{
-            'explore-view': $route.name === 'Explore',
-          }"
-        />
-      </Transition>
+      <DesktopSearchComponent
+        class="controls-component"
+        v-if="$route.meta.showControls"
+        :overlayingMap="!showPanelBackground && $route.name === 'Explore'"
+        :class="{
+          'explore-view': $route.name === 'Explore',
+        }"
+      />
 
       <div
         class="sidebar-component-wrapper"
@@ -50,7 +46,7 @@
           appear
           :enter-active-class="'animated slideInLeft'"
           :leave-active-class="'animated slideOutLeft'"
-          v-if="$q.screen.gt.sm"
+          v-if="$q.screen.gt.sm && $route.name === 'Explore'"
         >
           <SideBar
             class="sidebar-component"
@@ -105,27 +101,17 @@
           'mobile-map-view-router': $q.screen.lt.sm,
         }"
       >
-        <Transition
-          :enter-active-class="
-            $q.screen.gt.xs ? 'animated  fadeIn' : 'animated fadeIn'
-          "
-          :leave-active-class="
-            $q.screen.gt.xs ? 'animated fadeOut' : 'animated fadeOut'
-          "
-          mode="in-out"
+        <keep-alive
+          :include="[
+            'BrowsePage',
+            'FeaturedEvents',
+            'BrowseEventDateList',
+            'CountryRegionList',
+            'UserPage',
+          ]"
         >
-          <keep-alive
-            :include="[
-              'BrowsePage',
-              'FeaturedEvents',
-              'BrowseEventDateList',
-              'CountryRegionList',
-              'UserPage',
-            ]"
-          >
-            <component :is="Component" />
-          </keep-alive>
-        </Transition>
+          <component :is="Component" />
+        </keep-alive>
       </router-view>
       <NavigationBar
         class="nav-bar mobile"

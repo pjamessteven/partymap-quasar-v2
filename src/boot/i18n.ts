@@ -1,8 +1,8 @@
 // src/boot/locale.js
-import { createI18n } from 'vue-i18n';
 import { defineBoot } from '#q-app/wrappers';
 import getTranslations from 'src/import-translation';
 import { api } from 'src/boot/axios.ts';
+import { createI18n } from 'vue-i18n';
 
 let locale;
 
@@ -15,7 +15,7 @@ if (process.env.CLIENT) {
 }
 
 // Initialize the i18n instance
-const i18n = createI18n({
+let i18n = createI18n({
   locale,
   legacy: false, // Enable composition API mode
 });

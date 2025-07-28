@@ -16,5 +16,8 @@ export default defineConfig({
   ],
   resolve: {
     preserveSymlinks: true,
+    alias: {
+      'vue-i18n': 'vue-i18n/index', // Use the CJS-compatible entry
+    },
   },
 });

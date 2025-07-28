@@ -36,8 +36,8 @@
             (!query || query?.length === 0) &&
             !currentLocationCity &&
             !userLocationLoading,
-          'text-h5': $q.screen.gt.sm,
-          'text-h4': $q.screen.lt.md,
+          'text-h5': $q.screen.gt.xs,
+          'text-h4': $q.screen.lt.sm,
         }"
         :model-value="inputValue"
         :use-input="inputValue == null"
@@ -51,7 +51,6 @@
         :options="locationSearchResults"
         @filter="locationSearchFilter"
         @update:model-value="setLocation($event)"
-        :loading="userLocationLoading || loading"
         map-options
         @popup-show="
           () => {
@@ -82,6 +81,7 @@
               flat
               :class="$q.screen.gt.sm ? 'q-pa-md' : 'q-pa-sm'"
               style="border-radius: 100px !important"
+              :loading="userLocationLoading"
             >
               <template v-slot:default>
                 <q-icon size="sm" name="mdi-crosshairs" />
@@ -105,7 +105,9 @@ export default {
       locationSearchResults: [],
       query: '',
       loading: false,
-      inputValue: null,
+      inputValue: this.$q.screen.lt.sm
+        ? '...'
+        : this.$t('nearby_view.this_area'),
       selectedLocation: {},
       previouslySelectedPlace: this.currentLocationCity,
     };
@@ -181,7 +183,11 @@ export default {
   },
   watch: {
     currentLocationCity(newv, oldv) {
-      if (oldv || (newv && !oldv)) {
+      console.trace('input val');
+      console.log('INPUT VAL', newv, oldv);
+      if (!newv) {
+        this.inputValue = this.$t('nearby_view.this_area');
+      } else if (oldv || (newv && !oldv)) {
         this.previouslySelectedCity = oldv;
         this.inputValue = newv;
       }
@@ -206,7 +212,7 @@ export default {
       leading: false,
       trailing: true,
     });
-    this.inputValue = this.currentLocationCity;
+    //this.inputValue = this.currentLocationCity;
   },
 };
 </script>

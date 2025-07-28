@@ -31,7 +31,7 @@ export default {
   computed: {
     dateString() {
       if (this.date) {
-        return '' + dayjs(this.date).format('MMMM YYYY');
+        return dayjs(this.date).format('MMMM YYYY');
       } else {
         return '';
       }

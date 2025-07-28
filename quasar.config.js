@@ -70,7 +70,15 @@ export default defineConfig(function (/* ctx */) {
       // polyfillModulePreload: true,
       // distDir
 
-      // extendViteConf(viteConf) {},
+      extendViteConf: (config) => ({
+        ssr: { ...config.ssr, external: ['vue-i18n'] },
+        resolve: {
+          preserveSymlinks: true,
+          alias: {
+            'vue-i18n': 'vue-i18n/dist/vue-i18n.runtime.node.mjs', // Use the CJS-compatible entry
+          },
+        },
+      }),
       // viteVuePluginOptions: {},
 
       vitePlugins: [
@@ -86,9 +94,9 @@ export default defineConfig(function (/* ctx */) {
       open: true, // opens browser window automatically
       proxy: {
         '/api': {
-          target: 'https://api.partymap.com/', // Replace with your production server's URL
+          //  target: 'https://api.partymap.com/', // Replace with your production server's URL
           //          target: 'http://192.168.30.56:5000',
-          //target: 'http://localhost:5000',
+          target: 'http://localhost:5000',
           //target: 'http://172.20.10.2:5000',
           changeOrigin: true,
           pathRewrite: {

@@ -266,8 +266,9 @@ export default {
           identifier: this.identifier,
           password: this.password,
         });
-        this.userEventDatesPage = 1;
-        this.loadUserEventDates('all', 'future');
+        // removed userEventDates from NearbyViuew/home page
+        // this.userEventDatesPage = 1;
+        // this.loadUserEventDates('all', 'future');
         if (!currentUser.username) {
           this.$router.replace({ name: 'ChooseUsername' });
         } else if (this.$route.query.from) {

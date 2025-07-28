@@ -12,7 +12,7 @@
           :key="index"
           :value="et.tag_t || et.tag"
           noInteraction
-          outlined
+          :outlined="!$q.dark.isActive"
           style="pointer-events: none; display: inline-flex"
         />
         <Tag
@@ -20,7 +20,7 @@
           :small="small"
           style="display: inline-flex"
           :key="-1"
-          outlined
+          :outlined="!$q.dark.isActive"
           :value="$t('event.add_tags') + ' +'"
           @click="() => (showAddTagDialog = true)"
         />
@@ -107,7 +107,7 @@ export default {
 }
 :deep(.tag) {
   .tag-inner {
-    opacity: 0.67;
+    //opacity: 0.67;
   }
 }
 </style>

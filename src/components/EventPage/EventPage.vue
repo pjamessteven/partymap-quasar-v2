@@ -5,7 +5,6 @@
     :class="{
       'desktop-sidebar-padding': mainStore.desktopSidebarShowing,
     }"
-    :key="id"
   >
     <div class="map-overlay" v-if="false" />
     <transition appear enter-active-class="animated fadeIn slow">
@@ -591,20 +590,26 @@
                       style="position: relative; z-index: 1"
                     />
 
-                    <SummaryComponent
-                      class="summary-component"
-                      v-if="!!event?.description || !!route.query?.description"
-                      :editing="editing"
+                    <div
+                      class="summary-card flex column"
                       :class="
                         $q.screen.gt.sm ? 'q-pt-sm q-mb-lg' : 'q-pt-lg q-mx-lg'
                       "
-                    />
-
-                    <div
-                      class="tags-wrapper o-080"
-                      :class="$q.screen.gt.sm ? 'q-mb-lg' : 'q-mt-md q-mx-lg'"
                     >
-                      <TagsComponent :small="false" :editing="editing" />
+                      <SummaryComponent
+                        class="summary-component"
+                        v-if="
+                          !!event?.description || !!route.query?.description
+                        "
+                        :editing="editing"
+                      />
+
+                      <div
+                        class="tags-wrapper o-080"
+                        :class="$q.screen.gt.sm ? 'q-mt-lg' : 'q-mt-md q-mb-sm'"
+                      >
+                        <TagsComponent :small="false" :editing="editing" />
+                      </div>
                     </div>
 
                     <div
@@ -1179,14 +1184,21 @@ import { useAuthStore } from 'src/stores/auth';
 import { useMapStore } from 'src/stores/map';
 import { useEventStore } from 'src/stores/event';
 
-import { computed, ref, onActivated, onDeactivated, onMounted } from 'vue';
+import {
+  computed,
+  ref,
+  onActivated,
+  onDeactivated,
+  onMounted,
+  onBeforeMount,
+} from 'vue';
 import { Platform, useQuasar } from 'quasar';
 import { useRouter, useRoute, onBeforeRouteLeave } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import CustomQScroll from 'components/CustomQScroll.vue';
 
 import _ from 'lodash';
-import common from 'assets/common';
+import common from 'src/assets/common';
 import BackdropBlurDialog from '../BackdropBlurDialog.vue';
 import DescriptionComponent from 'components/EventPage/DescriptionComponent.vue';
 import YoutubeVideoComponent from 'components/EventPage/YoutubeVideoComponent.vue';
@@ -1282,12 +1294,13 @@ const getDomainFromUrl = common.getDomainFromUrl;
 const getTicketRetailerName = common.getTicketRetailerName;
 
 const { currentUser, currentUserIsStaff } = storeToRefs(authStore);
-let {
+
+const {
+  editing,
   event,
   selectedEventDate,
-  currentUserIsHost,
   currentUserCanEdit,
-  editing,
+  currentUserIsHost,
 } = storeToRefs(eventStore);
 
 const scrollArea = ref<any>();
@@ -1319,7 +1332,7 @@ const onTouch = (e) => {
 const showingYPosition = computed(() => {
   if (mapStore.peekMap) {
     return Math.max(window.innerHeight * 0.66 - 64, 0) - 128;
-  } else if (Platform.is.ios || Platform.is.android) {
+  } else {
     return 0;
   }
 });
@@ -1488,18 +1501,34 @@ const share = () => {
   }
 };
 
-/*
 defineOptions({
-  preFetch: async ({ store, ssrContext, currentRoute }) => {
-    const mainStore = useMainStore(store);
-    //if (mainStore.isInitialLoad) {
-    const eventStore = useEventStore(store);
-    //mainStore.isInitialLoad = false;
-    return eventStore.loadEvent(Number(currentRoute.params.id));
-    //}
+  preFetch: async ({ store, urlPath }) => {
+    if (process.env.SERVER) {
+      const mapStore = useMapStore(store);
+      //if (mainStore.isInitialLoad) {
+      const eventStore = useEventStore(store);
+
+      const pathOnly = urlPath.split('?')[0]; // '/event/996'
+      const eventId = pathOnly.split('/')[2]; // '996'
+
+      const eventAlreadyLoaded =
+        eventStore.event && eventStore.event?.id + '' === eventId + '';
+
+      if (!eventAlreadyLoaded) {
+        eventStore.event = null;
+        const response = await eventStore.loadEvent(Number(eventId));
+
+        mapStore.focusMarker = {
+          lat: response.data.next_date.location.lat,
+          lng: response.data.next_date.location.lng,
+          place_id: response.data.next_date.location.place_id,
+        };
+        return response;
+      }
+    }
+    return;
   },
 });
-*/
 
 const load = async () => {
   loading.value = true;
@@ -1585,12 +1614,8 @@ const load = async () => {
   } catch (error) {
     console.log(error);
   }
-
-  // for prerender.io
-  setTimeout(() => {
-    (window as any).prerenderReady = true;
-  }, 300);
 };
+
 /*
 onBeforeRouteLeave(() => {
   if ($q.platform.is.mobile) {
@@ -1599,8 +1624,8 @@ onBeforeRouteLeave(() => {
   mapStore.focusMarker = null;
 });
 */
+
 onMounted(() => {
-  console.log('test');
   // called on initial mount
   // and every time it is re-inserted from the cache
   mainStore.sidebarOpacity = 0;
@@ -1612,13 +1637,8 @@ onMounted(() => {
   const eventAlreadyLoaded =
     event.value && event.value?.id + '' === props.id + '';
 
-  if ($q.platform.is.mobile) {
-    event.value = null;
-    setTimeout(() => {
-      load();
-    }, 300);
-  } else if (!eventAlreadyLoaded || true) {
-    event.value = null;
+  if (!eventAlreadyLoaded) {
+    eventStore.event = null;
     load();
   } else {
     mainStore.menubarOpacity = previousMenubarOpacity.value;
@@ -1675,14 +1695,14 @@ const computedName = computed(() => {
 });
 
 const computedExternalUrl = computed(() => {
-  if (eventStore.selectedEventDate?.url) {
+  if (selectedEventDate.value?.url) {
     // ensure that there is a protocol prefix
     if (
-      eventStore.selectedEventDate.url.indexOf('http://') < 0 &&
-      eventStore.selectedEventDate.url.indexOf('https://') < 0
+      selectedEventDate.value?.url.indexOf('http://') < 0 &&
+      selectedEventDate.value?.url.indexOf('https://') < 0
     ) {
-      return '//' + eventStore.selectedEventDate.url;
-    } else return eventStore.selectedEventDate.url;
+      return '//' + selectedEventDate.value?.url;
+    } else return selectedEventDate.value?.url;
   } else {
     return undefined;
   }
@@ -1793,15 +1813,18 @@ a {
           //border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
         .main-content {
-          background: $b-2;
+          background: $b-1;
+        }
+        .summary-card {
+          //    background: $bi-2;
         }
         .content {
           :deep(.event-page-header) {
             //   background: $bi-2;
           }
           .main-content {
-            //border: 1px solid #181818 !important;
-            background: $bi-2;
+            border: 1px solid #181818 !important;
+            background: $bi-1;
           }
           .bottom-section {
             background: $bi-1;
@@ -1961,7 +1984,6 @@ a {
                 color: white;
 
                 :deep(.tag) {
-                  //border-color: rgba(255, 255, 255, 0.48) !important;
                   border-color: transparent;
                 }
               }

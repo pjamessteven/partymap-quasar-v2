@@ -89,6 +89,7 @@
                     ? 'margin-left: -8px; border-radius: 100px!important;'
                     : 'margin-left: 0px; border-radius: 100px!important;'
                 "
+                :loading="userLocationLoading"
               >
                 <template v-slot:default>
                   <div v-if="!userLocationLoading" class="flex">
@@ -100,6 +101,7 @@
                     />
                     <q-icon size="sm" name="mdi-crosshairs" class="" v-else />
                   </div>
+
                   <div v-else style="position: relative" class="flex">
                     <q-icon
                       size="sm"
@@ -113,6 +115,7 @@
                       name="mdi-crosshairs-gps"
                     />
                   </div>
+
                   <q-tooltip
                     style="font-size: 1em !important"
                     :content-class="
@@ -131,7 +134,11 @@
                   </q-tooltip>
                 </template>
               </q-btn>
-              <div class="ellipsis text-h5 q-mr-sm" v-if="$q.screen.gt.sm">
+              <div
+                class="ellipsis q-mr-sm text-h5"
+                style="white-space: nowrap"
+                v-if="$q.screen.gt.xs"
+              >
                 <span class="metropolis bolder">
                   {{ $t('nearby_view.upcoming_in') }}
                 </span>
@@ -297,7 +304,7 @@
             style="cursor: default"
             v-if="computedSidebarPanelReady && !loadingEverything"
           >
-            <!-- your events-->
+            <!-- your events
             <div
               class="flex column"
               v-if="currentUser && userEventDates?.length > 0"
@@ -347,6 +354,7 @@
                 <q-separator />
               </div>
             </div>
+            -->
             <div class="flex column" :class="{ reverse: $q.screen.lt.sm }">
               <div>
                 <!-- tags -->
@@ -360,6 +368,8 @@
                     </div>
                   </div>
                   <TagExplorer
+                    :showSelected="true"
+                    style="max-height: 138px; overflow: hidden"
                     mode="nearby"
                     :class="$q.screen.gt.sm ? 'q-px-lg q-mb-sm' : 'q-pl-md q'"
                   />
@@ -373,6 +383,8 @@
                     <div>{{ $t('nearby_view.hot_tags_around_world') }}</div>
                   </div>
                   <TagExplorer
+                    :showSelected="true"
+                    style="max-height: 138px; overflow: hidden"
                     mode="all"
                     :class="$q.screen.gt.sm ? 'q-px-lg q-mb-sm' : 'q-pl-md  '"
                   />
@@ -403,14 +415,14 @@
                   </div>
 
                   <ArtistsComponent
-                    :size="$q.screen.gt.sm ? 'lg' : $q.screen.sm ? 'lg' : 'lg'"
+                    :size="$q.screen.gt.sm ? 'lg' : $q.screen.sm ? 'lg' : 'md'"
                     :artists="nearbyArtists"
                     :hasNext="nearbyArtistsHasNext"
                     :loadMore="debouncedLoadNearbyArtists"
                     :style="
                       $q.screen.gt.sm
                         ? 'margin-bottom: -16px; '
-                        : 'margin-bottom: -8px; margin-top: -8px'
+                        : 'margin-bottom: -8px;'
                     "
                   />
                 </div>
@@ -445,11 +457,11 @@
                     :artists="artistOptions"
                     :hasNext="artistOptionsHasNext"
                     :loadMore="debouncedLoadArtistOptions"
-                    :size="$q.screen.gt.sm ? 'lg' : 'lg'"
+                    :size="$q.screen.gt.sm ? 'lg' : $q.screen.sm ? 'lg' : 'md'"
                     :style="
                       $q.screen.gt.sm
                         ? 'margin-bottom: -16px; '
-                        : 'margin-bottom: -8px; margin-top: -8px'
+                        : 'margin-bottom: -8px;'
                     "
                   />
                 </div>
@@ -470,7 +482,7 @@
               {{ $t('nearby_view.waiting_for_location') }}...
             </div>
             <div
-              v-else-if="userLocation && fineLocation"
+              v-else-if="userLocation"
               class="location-header sticky q-py-sm q-mt-md flex row items-center justify-between"
               :class="$q.screen.lt.md ? 'q-pl-md' : 'q-pl-lg'"
             >
@@ -799,6 +811,7 @@ export default {
   watch: {
     currentLocation: {
       handler: function (newval, oldval) {
+        console.log('currentloc');
         if (this.$route.name === 'Explore' && this.currentLocationFromSearch) {
           if (newval && !oldval) {
             this.loadEverything();
@@ -989,13 +1002,13 @@ export default {
     this.sidebarPanelReady = false;
   },
   async mounted() {
-    if (this.$q.screen.lt.sm || true) {
+    if (this.$q.screen.lt.sm && false) {
       this.$refs.scroll.setScrollPercentage('vertical', 0);
       setTimeout(() => {
         this.sidebarPanelReady = true;
       }, 350);
     } else {
-      this.sidebarPanelRedy = true;
+      this.sidebarPanelReady = true;
     }
 
     // otherwise will change on route change
@@ -1008,7 +1021,8 @@ export default {
     } else {
       // setting location will trigger loadEverything()
       try {
-        await this.getFineLocation();
+        //  await this.getFineLocation();
+        await this.loadIpInfo();
       } catch {
         // people don't like this
         // because they've already explicitly said they don't want to give their location

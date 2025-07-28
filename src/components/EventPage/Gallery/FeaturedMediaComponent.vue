@@ -202,6 +202,13 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.body--dark {
+  .featured-media-component {
+    .item-wrapper-inner {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+  }
+}
 .featured-media-component {
   float: right;
   // width: 100%;
@@ -267,7 +274,7 @@ export default {
         height: 100%;
         width: 100%;
         object-position: right;
-        object-fit: contain;
+        object-fit: fill;
         display: block;
         transition: opacity 0.3s;
         opacity: 1;
@@ -379,7 +386,7 @@ export default {
     margin-top: 24px;
     margin-left: unset;
     margin-right: unset;
-    margin-bottom: 16px;
+    margin-bottom: unset;
     .item-wrapper {
       height: unset !important;
       width: 100% !important;

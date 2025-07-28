@@ -3,7 +3,9 @@
   "appName": "PartyMap",
   "server": {
     "androidScheme": "https",
-    "hostname": "api.partymap.com"
+    "hostname": "api.partymap.com",
+    "url": "http://192.168.68.54:9500",
+    "cleartext": true
   },
   "bundledWebRuntime": false,
   "npmClient": "yarn",

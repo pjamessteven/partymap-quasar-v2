@@ -9,6 +9,7 @@
 import { mapActions, mapState, mapWritableState } from 'pinia';
 import { useMainStore } from './stores/main';
 import { useAuthStore } from './stores/auth';
+import { useQueryStore } from './stores/query';
 import SplashScreen from './components/SplashScreen.vue';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
@@ -54,6 +55,7 @@ export default {
   methods: {
     ...mapActions(useAuthStore, ['checkAuthCookie', 'login']),
     ...mapActions(useMainStore, ['setDarkMode']),
+    ...mapActions(useQueryStore, ['loadTagOptions']),
   },
   computed: {
     ...mapWritableState(useMainStore, [
@@ -93,7 +95,7 @@ export default {
   },
   mounted() {
     document.documentElement.lang = this.currentLanguage;
-
+    setTimeout(this.loadTagOptions(), 5000);
     this.setDarkMode(this.darkModePref); // restore user dark mode pref
     // dark mode setting
     this.$q.dark.set(

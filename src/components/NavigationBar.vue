@@ -16,31 +16,31 @@
       <q-route-tab
         :to="{ name: 'Explore', query: { view: 'nearby' } }"
         :class="{
-          'q-tab--active': sidebarPanel == 'nearby',
           'q-tab--active q-router-link--active active-tab':
-            sidebarPanel == 'explore' && $q.screen.gt.xs,
+            (sidebarPanel == 'explore' || sidebarPanel == 'nearby') &&
+            ($q.screen.gt.xs || true),
         }"
         key="1"
         name="nearby"
         content-class="tab"
-        :label="$q.screen.gt.xs ? $t('nav.explore') : $t('sidebar.location')"
+        :label="$q.screen.gt.xs || true ? $t('nav.explore') : undefined"
         :ripple="false"
         :icon="
           $q.screen.lt.sm
-            ? sidebarPanel === 'nearby'
-              ? 'mdi-home'
-              : 'mdi-home-outline'
+            ? fineLocation && sidebarPanel === 'nearby'
+              ? 'mdi-earth'
+              : 'mdi-earth'
             : undefined
         "
       />
 
       <q-route-tab
-        v-show="$q.screen.lt.sm"
+        v-show="$q.screen.lt.sm && false"
         :to="{ query: { view: 'explore' }, name: 'Explore' }"
         @click="() => (showPanel = false)"
         key="2"
         name="explore"
-        :label="$t('nav.explore')"
+        :label="$q.screen.gt.xs || (true && $t('nav.explore'))"
         :icon="
           $q.screen.lt.sm
             ? sidebarPanel === 'nearby'
@@ -59,30 +59,29 @@
       <q-route-tab
         :to="{ name: 'FeaturedEvents' }"
         key="3"
-        :label="$t('nav.browse')"
+        :label="$q.screen.gt.xs || true ? $t('nav.browse') : undefined"
         name="browse"
         :icon="
           $q.screen.lt.sm
             ? $route.name === 'BrowsePage'
-              ? 'mdi-calendar-search'
-              : 'mdi-calendar-search-outline'
+              ? 'mdi-text'
+              : 'mdi-text'
             : undefined
         "
         content-class="tab"
         :ripple="false"
       />
       <q-route-tab
-        v-if="$q.screen.gt.xs"
         :to="{ name: 'ActivityPage' }"
-        :label="$t('activity.activity')"
+        :label="$q.screen.gt.xs || true ? $t('activity.activity') : undefined"
         exact
         key="4"
         name="activity"
         :icon="
           $q.screen.lt.sm
             ? $route.name === 'ActivityPage'
-              ? 'mdi-bell'
-              : 'mdi-bell-outline'
+              ? 'mdi-rss'
+              : 'mdi-autorenew'
             : undefined
         "
         content-class="tab"
@@ -98,7 +97,7 @@
       />
 
       <q-route-tab
-        :label="$t('nav.you')"
+        :label="$q.screen.gt.xs || true ? $t('nav.you') : undefined"
         :style="$q.screen.gt.xs ? 'margin-left: -2px' : ''"
         name="profile"
         key="5"

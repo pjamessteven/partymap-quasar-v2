@@ -110,7 +110,7 @@ export default {
       } else if (this.userInterested) {
         return this.$t('user_profile.insterested');
       } else {
-        return this.$t('user_profile.you');
+        return this.$t('user_profile.save_to_list');
       }
     },
   },

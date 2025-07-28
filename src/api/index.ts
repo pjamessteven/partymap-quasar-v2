@@ -599,6 +599,14 @@ export function voteEventTagRequest(eventId, tagId, vote) {
   });
 }
 
+export function loadReviewsRequest(eventId) {
+  return api.get(`${API_URL}/event/${eventId}/contributions`);
+}
+
+export function loadReviewChildren(eventReviewId) {
+  return api.get(`${API_URL}/contribution/${eventReviewId}`);
+}
+
 export function submitReviewRequest(eventId, payload) {
   return api.post(`${API_URL}/contribution/event/${eventId}/`, payload);
 }

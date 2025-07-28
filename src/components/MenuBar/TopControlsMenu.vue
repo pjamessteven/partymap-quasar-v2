@@ -1,8 +1,17 @@
 <template>
   <div class="top-controls inter">
-    <div>
+    <div class="flex column">
+      <div class="flex row justify-between items-center">
+        <div class="text-h5 metropolis bold q-pl-md"></div>
+        <q-btn
+          v-close-popup
+          icon="mdi-close"
+          class="q-pa-md"
+          style="border-radius: 0px !important"
+          flat
+        />
+      </div>
       <q-item
-        class="q-mt-sm"
         clickable
         v-if="currentUser && $q.screen.lt.sm"
         v-on:click="
@@ -38,7 +47,6 @@
 
       <q-item
         v-if="!currentUser"
-        class="q-mt-sm -item"
         v-ripple
         v-on:click="
           $router.push({
@@ -131,7 +139,7 @@
           <q-icon name="las la-hand-peace" />
         </q-item-section>
         <q-item-section>
-          <q-item-label>{{ $t('sidebar.about') }}</q-item-label>
+          <q-item-label>{{ $t('sidebar.about') }} PartyMap</q-item-label>
         </q-item-section>
       </q-item>
 
@@ -237,9 +245,7 @@
   </div>
 </template>
 <script>
-import FeedbackDialog from 'components/dialogs/FeedbackDialog.vue';
-import AboutDialog from 'components/dialogs/AboutDialog/AboutDialog.vue';
-import AddEventDialog from 'components/dialogs/AddEventDialog.vue';
+import { defineAsyncComponent } from 'vue';
 import { mapActions, mapState, mapWritableState } from 'pinia';
 import { useAuthStore } from 'src/stores/auth';
 import { useMainStore } from 'src/stores/main';
@@ -249,7 +255,15 @@ import { supportedLocales } from 'src/i18n/index.mjs';
 import BackdropBlurDialog from '../BackdropBlurDialog.vue';
 export default {
   name: 'TopControlsMenu',
-  components: { FeedbackDialog, AboutDialog, BackdropBlurDialog },
+  components: {
+    FeedbackDialog: defineAsyncComponent(() =>
+      import('components/dialogs/FeedbackDialog.vue')
+    ),
+    AboutDialog: defineAsyncComponent(() =>
+      import('components/dialogs/AboutDialog/AboutDialog.vue')
+    ),
+    BackdropBlurDialog,
+  },
   data() {
     return {
       logoutLoading: false,
@@ -294,7 +308,9 @@ export default {
       this.$q
         .dialog({
           parent: this,
-          component: AddEventDialog,
+          component: defineAsyncComponent(() =>
+            import('components/dialogs/AddEventDialog.vue')
+          ),
         })
         .onOk((data) => {
           if (!this.currentUser && data.host) {

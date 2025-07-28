@@ -5,7 +5,7 @@ import { Geolocation } from '@capacitor/geolocation';
 //import HttpsAdapter from 'node-geocoder/lib/httpadapter/fetchadapter';
 import { Notify } from 'quasar';
 import { Screen, Platform, Dark } from 'quasar';
-import type { RouteLocationNormalizedLoaded } from 'vue-router';
+import { routerKey, type RouteLocationNormalizedLoaded } from 'vue-router';
 import type { LngLatLike } from 'maplibre-gl';
 import { LngLat } from 'maplibre-gl';
 import { i18n } from 'src/boot/i18n';
@@ -84,7 +84,7 @@ export const useMainStore = defineStore('main', {
     userLocationCountry: null,
     currentLocationFromSearch: false,
     currentLocation: null,
-    currentLocationCity: Screen.lt.sm ? '...' : t('nearby_view.this_area'),
+    currentLocationCity: undefined,
     currentLocationCountry: null,
     fineLocation: false,
     groupEventsByMonth: true,
@@ -100,10 +100,13 @@ export const useMainStore = defineStore('main', {
   }),
   getters: {
     desktopSidebarShowing: (state): boolean => {
-      return (
+      const mainStore = useMainStore();
+      return false;
+      /*(
         Screen.gt.lg &&
-        (state.sidebarPanel === 'explore' || state.sidebarPanel === 'nearby')
-      );
+        (state.sidebarPanel === 'explore' || state.sidebarPanel === 'nearby') &&
+        mainStore.routerHistory?.length > 1
+      );*/
     },
   },
   actions: {
@@ -145,8 +148,7 @@ export const useMainStore = defineStore('main', {
     },
     restoreUserLocation() {
       this.currentLocation = this.userLocation;
-      this.currentLocationCity =
-        this.userLocationCity || t('nearby_view.this_area');
+      this.currentLocationCity = this.userLocationCity || undefined;
       this.currentLocationCountry = this.userLocationCountry;
     },
     persistTipsToLocalStorage() {
@@ -161,8 +163,8 @@ export const useMainStore = defineStore('main', {
           lat: response.data.lat,
           lng: response.data.lon,
         };
-        this.userLocationCity = response.data.city;
         this.userLocationCountry = response.data.country;
+        this.userLocationCity = response.data.city || this.userLocationCountry;
 
         this.currentLocation = this.userLocation;
         this.currentLocationCity = this.userLocationCity;
@@ -301,10 +303,6 @@ export const useMainStore = defineStore('main', {
         this.currentLocation = fineLocation;
         this.currentLocationCountry = this.userLocationCountry;
         this.currentLocationCity = this.userLocationCity;
-        if (!this.currentLocationCity) {
-          //  this.currentLocationCity = this.unknownCityCoords;
-          this.currentLocationCity = t('nearby_view.this_area');
-        }
 
         this.userLocationLoading = false;
         this.currentLocationFromSearch = false;

@@ -85,24 +85,24 @@ const computedChangeSet = computed(() => {
   if (changeset['start_naive']) {
     if (changeset['start_naive'][0]) {
       changeset['start_naive'][0] = common.localDateTimeLong(
-        changeset['start_naive'][0]
+        changeset['start_naive'][0],
       );
     }
     if (changeset['start_naive'][1]) {
       changeset['start_naive'][1] = common.localDateTimeLong(
-        changeset['start_naive'][1]
+        changeset['start_naive'][1],
       );
     }
   }
   if (changeset['end_naive']) {
     if (changeset['end_naive'][0]) {
       changeset['end_naive'][0] = common.localDateTimeLong(
-        changeset['end_naive'][0]
+        changeset['end_naive'][0],
       );
     }
     if (changeset['end_naive'][1]) {
       changeset['end_naive'][1] = common.localDateTimeLong(
-        changeset['end_naive'][1]
+        changeset['end_naive'][1],
       );
     }
   }

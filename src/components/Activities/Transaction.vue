@@ -141,22 +141,22 @@ const expanded = ref(false);
 const isCreateEvent = computed(
   () =>
     props.transaction.activities.findIndex(
-      (x) => x.object_type === 'Event' && x.verb === 'create'
-    ) > -1
+      (x) => x.object_type === 'Event' && x.verb === 'create',
+    ) > -1,
 );
 
 const isUpdateEvent = computed(
   () =>
     props.transaction.activities.findIndex(
-      (x) => x.target_type === 'Event' && x.verb === 'update'
-    ) > -1
+      (x) => x.target_type === 'Event' && x.verb === 'update',
+    ) > -1,
 );
 
 const isCreateReview = computed(
   () =>
     props.transaction.activities.findIndex(
-      (x) => x.object_type === 'EventReview' && x.verb === 'create'
-    ) > -1
+      (x) => x.object_type === 'EventReview' && x.verb === 'create',
+    ) > -1,
 );
 
 const isApprovedEvent = computed(() => {
@@ -176,7 +176,7 @@ const showDropDown = computed(() => {
 const targetEvent = computed(
   () =>
     props.transaction.activities?.find((x) => x.target_type === 'Event')
-      ?.target_version
+      ?.target_version,
 );
 
 const actionText = computed(() => {
@@ -196,37 +196,38 @@ const actionText = computed(() => {
 const filteredActivities = computed(() => {
   // activities where the object_version doesn't match this transaction aren't relevant
   return props.transaction?.activities.filter(
-    (x) => x.object_version?.transaction_id === props.transaction.transaction_id
+    (x) =>
+      x.object_version?.transaction_id === props.transaction.transaction_id,
   );
 });
 
 const activitiesByVerb = computed(() => {
   return Object.groupBy(
     props.transaction.activities,
-    (activity) => activity.verb
+    (activity) => activity.verb,
   );
 });
 
 const tagActivities = computed(() => {
   return props.transaction.activities.filter(
-    (x) => x.object_type === 'EventTag'
+    (x) => x.object_type === 'EventTag',
   );
 });
 
 const artistActivities = computed(() => {
   return props.transaction.activities.filter(
-    (x) => x.object_type === 'EventDateArtist'
+    (x) => x.object_type === 'EventDateArtist',
   );
 });
 
 const mediaItemActivities = computed(() => {
   return props.transaction.activities.filter(
-    (x) => x.object_type === 'MediaItem'
+    (x) => x.object_type === 'MediaItem',
   );
 });
 const locationActivities = computed(() => {
   return props.transaction.activities.filter(
-    (x) => x.object_type === 'EventLocation'
+    (x) => x.object_type === 'EventLocation',
   );
 });
 

@@ -133,7 +133,7 @@ export default {
               });
               this.emit();
             },
-            false
+            false,
           );
           reader.mimeType = file.type;
           reader.fileName = file.name;
@@ -159,7 +159,7 @@ export default {
               });
               this.emit();
             },
-            false
+            false,
           );
           reader.mimeType = file.type;
           reader.fileName = file.name;
@@ -180,8 +180,8 @@ export default {
 .body--dark {
   .file-previews {
     .file-preview {
-      background: $bi-1;
-      border-color: rgba(0, 0, 0, 0.05);
+      background: $bi-3;
+      border-color: rgba(255, 255, 255, 0.1);
       .delete-button {
         background-color: $bi-4;
       }
@@ -223,7 +223,9 @@ div.file-listing img {
     margin-bottom: 10px;
     position: relative;
     .preview {
-      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.2), 0 2px 2px rgba(0, 0, 0, 0.14),
+      box-shadow:
+        0 1px 5px rgba(0, 0, 0, 0.2),
+        0 2px 2px rgba(0, 0, 0, 0.14),
         0 3px 1px -2px rgba(0, 0, 0, 0.12);
       position: relative;
       width: 150px;

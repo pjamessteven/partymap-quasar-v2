@@ -74,6 +74,7 @@
                   ? 'margin-left: -8px; border-radius: 100px!important;'
                   : 'margin-left: 0px; border-radius: 100px!important;'
               "
+              :loading="userLocationLoading"
             >
               <template v-slot:default>
                 <div v-if="!userLocationLoading" class="flex">

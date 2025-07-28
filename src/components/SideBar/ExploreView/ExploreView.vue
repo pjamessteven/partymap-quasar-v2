@@ -75,65 +75,142 @@
           <div class="flex column no-wrap scroll-content">
             <div class="flex column top-section">
               <div
-                class="flex row items-end q-mb-sm no-wrap"
-                :class="{
-                  'q-px-lg q-mb-lg q-pb-': $q.screen.gt.sm,
-                  'q-px-sm ': $q.screen.lt.md,
-                }"
                 v-if="$q.screen.gt.sm"
+                class="flex column mobile-location-header"
+                style="width: 100%"
+                :class="{
+                  'q-px-lg  q-mb-lg': $q.screen.gt.sm,
+                  'q-px-md  q-mt-md ': $q.screen.lt.md,
+                  'q-px-sm q-mb-xs  ': $q.screen.lt.md && $q.screen.gt.xs,
+                  ' q-mb-sm  ': $q.screen.lt.sm,
+                }"
               >
                 <div
-                  v-if="false"
-                  class="flex row items-center no-wrap"
-                  :class="$q.screen.gt.sm ? 'q-mx-sm' : 'q-ml-xs'"
-                  :style="
-                    $q.screen.gt.sm
-                      ? 'margin-left: -16px; '
-                      : 'margin-left: 0px; '
-                  "
+                  style="margin-top: -8px"
+                  class="ellipsis text-h4"
+                  v-if="$q.screen.lt.sm && false"
                 >
-                  <q-icon
-                    name="las la-calendar"
-                    :class="$q.screen.gt.sm ? 'q-pa-md' : 'q-pa-sm'"
-                    size="sm"
-                    :style="
-                      $q.screen.gt.sm
-                        ? 'margin-right: -4px; '
-                        : 'margin-left: 0px; '
-                    "
-                  />
-                  <DesktopDateSelect />
+                  <span class="metropolis bolder">
+                    {{ $t('nearby_view.near') }}
+                  </span>
                 </div>
-                <div class="flex row grow no-wrap items-start">
-                  <router-link
-                    :to="{ name: 'Explore', query: { view: 'nearby' } }"
-                    style="text-decoration: none; color: inherit"
+                <div
+                  class="flex no-wrap"
+                  :class="{
+                    'justify-start items-end text-h4': $q.screen.gt.xs,
+                    'justify-start row': $q.screen.lt.sm,
+                  }"
+                  style="width: 100%"
+                >
+                  <div
+                    class="flex row no-wrap items-center"
+                    style="max-width: 100%"
+                    :class="{
+                      ' grow reverse justify-between': $q.screen.lt.sm,
+                    }"
                   >
-                    <q-btn
+                    <div
+                      class="flex row items-center no-wrap"
+                      :class="{
+                        ' q-mx-sm q-mr-lg': $q.screen.gt.sm,
+                        'q-ml-xs': $q.screen.lt.md,
+                      }"
                       :style="
                         $q.screen.gt.sm
-                          ? 'margin-right: -0px; margin-left: -8px '
-                          : 'margin-left: 0px; '
+                          ? 'margin-left: -16px; border-radius: 100px!important;'
+                          : 'margin-left: 0px; border-radius: 100px!important;'
                       "
-                      flat
-                      :class="$q.screen.gt.sm ? 'q-pa-md' : 'q-pa-sm'"
-                      style="border-radius: 100px !important"
+                      v-if="$q.screen.gt.sm && false"
                     >
-                      <template v-slot:default>
-                        <q-icon size="sm" name="mdi-crosshairs" />
-                      </template>
-                    </q-btn>
-                  </router-link>
-                  <div class="flex row items-center q-ml-xs">
+                      <q-icon
+                        name="las la-calendar"
+                        :class="$q.screen.gt.sm ? ' q-pa-md' : 'q-pa-sm'"
+                        size="sm"
+                        :style="
+                          $q.screen.gt.sm
+                            ? 'margin-right: -4px; '
+                            : 'margin-left: 0px; '
+                        "
+                      />
+                      <DesktopDateSelect />
+                    </div>
+                    <router-link
+                      :to="{ name: 'Explore', query: { view: 'nearby' } }"
+                      style="text-decoration: none; color: inherit"
+                    >
+                      <q-btn
+                        flat
+                        class=""
+                        :class="{
+                          'q-ml-md q-pa-sm': $q.screen.lt.sm,
+                          'q-pa-md q-ml-md q-mr-xs ': $q.screen.gt.xs,
+                        }"
+                        :style="
+                          $q.screen.gt.xs
+                            ? 'margin-left: -8px; border-radius: 100px!important;'
+                            : 'margin-left: 0px; border-radius: 100px!important;'
+                        "
+                        :loading="userLocationLoading"
+                      >
+                        <template v-slot:default>
+                          <div v-if="!userLocationLoading" class="flex">
+                            <q-icon
+                              name="mdi-crosshairs-gps"
+                              class=""
+                              size="sm"
+                              v-if="fineLocation && !currentLocationFromSearch"
+                            />
+                            <q-icon
+                              size="sm"
+                              name="mdi-crosshairs"
+                              class=""
+                              v-else
+                            />
+                          </div>
+
+                          <div v-else style="position: relative" class="flex">
+                            <q-icon
+                              size="sm"
+                              style="z-index: 1"
+                              name="mdi-crosshairs"
+                            />
+                            <q-icon
+                              size="sm"
+                              style="z-index: 2; left: 0px"
+                              class="animated infinite flash slowest absolute"
+                              name="mdi-crosshairs-gps"
+                            />
+                          </div>
+
+                          <q-tooltip
+                            style="font-size: 1em !important"
+                            :content-class="
+                              $q.dark.isActive
+                                ? 'bg-black text-white'
+                                : 'bg-white text-black'
+                            "
+                            :offset="[10, 10]"
+                          >
+                            <span v-if="!fineLocation">
+                              {{ $t('nearby_view.improve_location') }}
+                            </span>
+                            <span v-else>
+                              {{ $t('nearby_view.improve_location') }}
+                            </span>
+                          </q-tooltip>
+                        </template>
+                      </q-btn>
+                    </router-link>
                     <div
-                      class="ellipsis text-h5 q-mr-sm"
+                      style="white-space: nowrap"
+                      class="text-h5 q-mr-sm"
                       v-if="$q.screen.gt.sm"
                     >
                       <span class="metropolis bolder">
                         {{ $t('nearby_view.upcoming_in') }}
                       </span>
                     </div>
-                    <NearbyCountrySelect class="q-mr-sm" />
+                    <NearbyCountrySelect />
                   </div>
                 </div>
               </div>
@@ -289,6 +366,7 @@
                     }"
                     v-if="
                       (topTagsInArea?.length > 0 || controlTag.length > 0) &&
+                      eventDates.length > 0 &&
                       $q.screen.gt.sm
                     "
                   >
@@ -299,12 +377,12 @@
                         'q-px-md': $q.screen.lt.md,
                       }"
                     >
-                      <span class="">
+                      <span class="flex justify-between">
                         <span
                           class=""
                           v-if="topTagsInArea?.length && controlTag.length == 0"
                         >
-                          {{ $t('explore_view.hot_tags') }}
+                          {{ $t('top_controls.top_tags_in_area') }}
                         </span>
                         <span v-else-if="controlTag.length === 1">
                           {{ $t('explore_view.selected_tag') }}
@@ -315,9 +393,11 @@
                       </span>
                     </div>
                     <TagExplorer
+                      :showSelected="true"
+                      style="max-height: 138px; overflow: hidden"
                       mode="explore"
                       :class="{
-                        'q-px-lg q-mb-sm': $q.screen.gt.sm,
+                        'q-px-lg q-mb-md': $q.screen.gt.sm,
                         'q-px-md': $q.screen.lt.md,
                       }"
                     />
@@ -344,7 +424,7 @@
                       >
                     </div>
                     <ArtistsComponent
-                      :class="$q.screen.gt.sm ? 'q-mt-md q-mb-md ' : ''"
+                      :class="$q.screen.gt.sm ? 'q-mt-md q-mb-lg ' : ''"
                       :artists="topArtistsInArea"
                       :size="$q.screen.gt.sm ? 'lg' : 'md'"
                     />
@@ -390,8 +470,10 @@
       <div
         class="event-date-center flex column grow no-wrap justify-center items-center"
         :style="
-          $q.screen.lt.sm
-            ? 'height: 144px; position: absolute; width: 100%; z-index: 500'
+          $q.screen.lt.md
+            ? $q.screen.lt.sm
+              ? 'height: 144px; position: absolute; width: 100%; z-index: 500'
+              : 'height: 250px; position: absolute; width: 100%; z-index: 500'
             : 'height: 100%; padding-top: 96px; position: absolute; width: 100%; z-index: 500'
         "
       >
@@ -792,7 +874,7 @@ export default {
     // depends on results being mapped to stop loading indicator
     isLoadingInitial() {
       return (
-        (this.eventDatesLoading && this.noResults) ||
+        (this.eventDatesLoading && this.eventDates?.length === 0) ||
         (this.mapMoving && !this.blockUpdates)
       );
     },

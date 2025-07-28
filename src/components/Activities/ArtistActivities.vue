@@ -25,7 +25,7 @@
               }"
               >{{
                 common.localDateWithWeekday(
-                  activities[0].target_version.start_naive
+                  activities[0].target_version.start_naive,
                 )
               }}</router-link
             ></b

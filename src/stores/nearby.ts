@@ -98,16 +98,20 @@ export const useNearbyStore = defineStore('nearby', {
               this.loadNearbyArtists(),
               this.loadNearbyTags(),
               //         this.loadEventDates(),
-              authStore.currentUser
-                ? queryStore.loadUserEventDates('all', 'future')
-                : undefined,
+              // removed userEventDates from NearbyViuew/home page
+
+              // authStore.currentUser
+              // ? queryStore.loadUserEventDates('all', 'future')
+              // : undefined,
             ]);
           } else {
             await Promise.all([
               this.loadEventDates(),
-              authStore.currentUser
-                ? queryStore.loadUserEventDates('all', 'future')
-                : undefined,
+              // removed userEventDates from NearbyViuew/home page
+
+              // authStore.currentUser
+              //   ? queryStore.loadUserEventDates('all', 'future')
+              //   : undefined,
             ]);
           }
 

@@ -1,15 +1,23 @@
 <template>
-  <div class="review flex column q-mt-md">
-    <div class="flex row t3 items-center justify-between">
+  <div class="review flex column q-mt-md q-pa-md">
+    <div class="flex row t3 items-center justify-between q-mb-sm">
       <span>
         <RouterLink
           class="link-hover"
           :to="{
             name: 'UserPage',
-            params: { username: review.creator.username },
+            params: { username: _review.creator.username },
           }"
-          >{{ review.creator.username }}</RouterLink
-        >&nbsp;({{ timeAgo(review.created_at) }})
+          >{{ _review.creator.username }}</RouterLink
+        >&nbsp;
+        <q-badge
+          v-if="true || _review.creator.username === event.host"
+          class="q-my-xs q-mr-sm"
+          color="primary"
+          :label="$t('event_activity.event_host')"
+        />•&nbsp;
+
+        {{ timeAgo(_review.created_at) }}
       </span>
       <q-btn flat icon="mdi-dots-vertical" class="q-px-sm t4" size="sm">
         <q-tooltip
@@ -30,7 +38,8 @@
           <!-- SHOW REPORT if not creator -->
           <q-item
             v-if="
-              review.creator?.username !== currentUser?.username || !currentUser
+              _review.creator?.username !== currentUser?.username ||
+              !currentUser
             "
             v-close-popup
             v-ripple
@@ -41,13 +50,15 @@
               <q-icon name="mdi-alert-circle-outline" />
             </q-item-section>
             <q-item-section>
-              <q-item-label> {{ $t('reviews.report') }} </q-item-label>
+              <q-item-label>
+                {{ $t('event_activity.report_post') }}
+              </q-item-label>
             </q-item-section>
           </q-item>
           <!-- SHOW delete if admin or creator -->
           <q-item
             v-if="
-              review.creator?.username == currentUser?.username ||
+              _review.creator?.username == currentUser?.username ||
               currentUser?.role > 20
             "
             v-close-popup
@@ -59,25 +70,19 @@
               <q-icon name="mdi-delete" />
             </q-item-section>
             <q-item-section>
-              <q-item-label>{{ $t('reviews.delete') }}</q-item-label>
+              <q-item-label>{{
+                $t('event_activity.delete_post')
+              }}</q-item-label>
             </q-item-section>
           </q-item>
         </q-menu>
       </q-btn>
     </div>
-    <q-rating
-      v-if="review.rating !== 0"
-      :model-value="review.rating"
-      size="1rem"
-      :max="5"
-      readonly
-      color="primary"
-      class="q-my-sm"
-    />
-    <div>
-      <span v-if="showOriginal"> {{ review.text }} </span
+
+    <div class="text-large">
+      <span v-if="showOriginal"> {{ _review.text }} </span
       ><span v-else>
-        {{ review.text_t || review.text }}
+        {{ _review.text_t || _review.text }}
       </span>
       <span v-if="isTranslation">
         <p />
@@ -96,11 +101,11 @@
       horizontal
       class="media-scroll-area q-mt-md"
       style="width: 100%; height: 148px"
-      v-if="review.media_items?.length > 0"
+      v-if="_review.media_items?.length > 0"
     >
       <div class="flex row grow no-wrap items-start">
         <div
-          v-for="(item, index) in review.media_items"
+          v-for="(item, index) in _review.media_items"
           class="item-wrapper"
           :key="index"
         >
@@ -120,6 +125,7 @@
                 :src="item.v_low_url"
                 type="video/webm"
                 class="image-thumb"
+                `
               />
             </video>
             <img :src="item.thumb_xs_url" v-else />
@@ -128,16 +134,114 @@
       </div>
     </CustomQScroll>
     <GalleryDialog
-      v-if="review.media_items?.length > 0"
+      v-if="_review.media_items?.length > 0"
       :open="currentMediaItemIndex != null"
-      :items="review.media_items"
+      :items="_review.media_items"
       :showThumbnails="true"
       :currentItemIndex="currentMediaItemIndex"
       @onClose="currentMediaItemIndex = null"
     />
+    <div class="flex row q-mt-sm justify-end t3">
+      <q-btn
+        flat
+        :label="$t('event_activity.react')"
+        icon="mdi-emoticon-outline"
+        no-caps
+        @click="showingReactions = true"
+      >
+        <q-menu anchor="bottom middle" self="top middle">
+          <q-card class="q-pa-none">
+            <q-card-section class="q-px-sm q-py-none flex row q-gutter-xs">
+              <q-btn
+                flat
+                dense
+                label="❤️"
+                @click="handleReact('love')"
+                size="lg"
+              />
+              <q-btn
+                flat
+                dense
+                label="😃"
+                @click="handleReact('grin')"
+                size="lg"
+              />
+              <q-btn
+                flat
+                dense
+                label="🤣"
+                @click="handleReact('laugh')"
+                size="lg"
+              />
+              <q-btn
+                flat
+                dense
+                label="🔥"
+                @click="handleReact('fire')"
+                size="lg"
+              />
+              <q-btn
+                flat
+                dense
+                label="🤘"
+                @click="handleReact('metal')"
+                size="lg"
+              />
+              <q-btn
+                flat
+                dense
+                label="😭"
+                @click="handleReact('cry')"
+                size="lg"
+              />
+              <q-btn
+                flat
+                dense
+                label="😡"
+                @click="handleReact('angry')"
+                size="lg"
+              />
+              <q-btn
+                flat
+                dense
+                label="🤮"
+                @click="handleReact('vomit')"
+                size="lg"
+              />
+            </q-card-section>
+          </q-card>
+        </q-menu>
+
+        <q-tooltip>{{ $t('event_activity.react') }}</q-tooltip>
+      </q-btn>
+      <q-btn
+        flat
+        icon="mdi-reply"
+        :label="$t('event_activity.reply')"
+        @click="showReplyBox = !showReplyBox"
+        class=""
+        no-caps
+      >
+        <q-tooltip>{{ $t('event_activity.reply') }}</q-tooltip>
+      </q-btn>
+    </div>
+
+    <q-input
+      v-if="showReplyBox"
+      v-model="replyText"
+      filled
+      autogrow
+      class="q-mt-sm"
+      :placeholder="$t('event_activity.write_reply')"
+    >
+      <template v-slot:after>
+        <q-btn round dense flat icon="send" @click="handleSendReply" />
+      </template>
+    </q-input>
+
     <q-dialog v-model="showingReportDialog">
       <ReportDialog
-        :reviewId="review.id"
+        :reviewId="_review.id"
         :mode="'reportReview'"
         @closeDialog="showingReportDialog = false"
       />
@@ -149,7 +253,6 @@
 import { useAuthStore } from 'src/stores/auth';
 import { mapState, mapWritableState, mapActions } from 'pinia';
 import CustomQScroll from 'components/CustomQScroll.vue';
-
 import common from 'src/assets/common';
 import GalleryDialog from 'components/EventPage/Gallery/GalleryDialog.vue';
 import ReportDialog from 'components/EventPage/ReportDialog.vue';
@@ -167,10 +270,14 @@ export default {
   },
   data() {
     return {
+      _review: this._review,
       currentMediaItemIndex: null,
       loading: false,
       showingReportDialog: false,
       showOriginal: false,
+      showReplyBox: false,
+      replyText: '',
+      showingReactions: false,
     };
   },
   watch: {},
@@ -178,14 +285,32 @@ export default {
     ...mapState(useAuthStore, ['currentUser']),
     ...mapWritableState(useEventStore, ['event']),
     currentUserIsCreator() {
-      return this.currentUser.username === this.review.creator.username;
+      return this.currentUser.username === this._review.creator.username;
     },
     isTranslation() {
-      return this.review?.text_t && this.review.text !== this.review?.text_t;
+      return this._review?.text_t && this._review.text !== this._review?.text_t;
     },
   },
   methods: {
-    ...mapActions(useEventStore, ['reloadEvent']),
+    ...mapActions(useEventStore, ['reloadEvent', 'addReview', 'reactReview']),
+    handleReact(reaction) {
+      this.showingReactions = false;
+      // TODO: Implement reaction API call
+      console.log('Reacted with:', reaction);
+    },
+    async handleSendReply() {
+      if (!this.replyText.trim()) return;
+      try {
+        await this.addReview({
+          text: this.replyText,
+          parent_id: this.parent_id || undefined,
+        });
+        this.replyText = '';
+        this.showReplyBox = false;
+      } finally {
+        this.loading = false;
+      }
+    },
     handleDeleteReview() {
       this.$q
         .dialog({
@@ -204,7 +329,7 @@ export default {
             ok: false,
           });
           try {
-            await deleteReviewRequest(this.review.id);
+            await deleteReviewRequest(this._review.id);
             this.reloadEvent();
           } catch {}
 
@@ -220,6 +345,10 @@ export default {
 
 <style lang="scss" scoped>
 .body--dark {
+  .review {
+    background-color: $bi-2;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
   :not(:last-child).review {
     //border-left: 1px solid rgba(255, 255, 255, 0.3);
     border-bottom: 1px solid rgba(255, 255, 255, 0.3);
@@ -227,9 +356,12 @@ export default {
   }
 }
 .body--light {
+  .review {
+    background-color: $b-2;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
   :not(:last-child).review {
     //border-left: 1px solid rgba(255, 255, 255, 0.3);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
     padding-bottom: 16px;
   }
 }
@@ -239,43 +371,53 @@ export default {
   padding-bottom: 16px;
 }
 
-.item-wrapper {
-  position: relative;
-  margin-right: 16px;
-  height: 128px;
-  width: 128px;
-  overflow: visible;
-  display: flex;
-  justify-content: center;
-  align-content: center;
-  align-items: center;
-
-  .item-wrapper-inner {
-    max-height: 100%;
-    height: 100%;
-    width: 100%;
+.review {
+  border-radius: 9px;
+  .item-wrapper {
     position: relative;
+    margin-right: 16px;
+    height: 128px;
+    width: 128px;
+    overflow: visible;
     display: flex;
     justify-content: center;
     align-content: center;
     align-items: center;
-    background: white;
 
-    img,
-    video {
-      cursor: pointer;
+    .item-wrapper-inner {
       max-height: 100%;
-      max-width: 100%;
       height: 100%;
       width: 100%;
-      object-fit: cover;
-      display: block;
-      opacity: 1;
-      transition: opacity 0.3s;
-      &:hover {
-        opacity: 0.8;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-content: center;
+      align-items: center;
+      background: white;
+
+      img,
+      video {
+        cursor: pointer;
+        max-height: 100%;
+        max-width: 100%;
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+        display: block;
+        opacity: 1;
+        transition: opacity 0.3s;
+        &:hover {
+          opacity: 0.8;
+        }
       }
     }
+  }
+}
+
+.reaction-btn {
+  transition: transform 0.2s;
+  &:hover {
+    transform: scale(1.2);
   }
 }
 
@@ -283,3 +425,5 @@ export default {
   //border-radius: 100px !important;
 }
 </style>
+event_activity: { reply: 'Reply', react: 'React', write_reply: 'Write your
+reply...' }

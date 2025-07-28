@@ -43,7 +43,7 @@ import { useMainStore } from 'src/stores/main';
 import { useNearbyStore } from 'src/stores/nearby';
 
 export default {
-  props: ['mode'],
+  props: ['mode', 'showSelected'],
   data() {
     return {};
   },
@@ -53,6 +53,8 @@ export default {
     clickTag(tag) {
       // force loading state after clicking to prevent glitchy feeling ui
       this.clearResults();
+      this.eventDatesLoading = true;
+
       let index = this.controlTag?.findIndex((x) => x.tag === tag.tag);
       if (index > -1) {
         // tag already selected, do nothing
@@ -119,12 +121,16 @@ export default {
       );
     },
     selectedTags() {
-      if (this.tags.length === 0) {
-        return this.controlTag;
+      if (this.showSelected) {
+        if (this.tags.length === 0) {
+          return this.controlTag;
+        } else {
+          return this.tags.filter(
+            (x) => this.controlTag.findIndex((y) => x.tag === y.tag) > -1,
+          );
+        }
       } else {
-        return this.tags.filter(
-          (x) => this.controlTag.findIndex((y) => x.tag === y.tag) > -1,
-        );
+        return [];
       }
     },
     tags() {
@@ -176,7 +182,7 @@ export default {
 
     transition: all 0.3s ease;
     //background: rgba(0, 0, 0, 0.04);
-    border: 1px solid rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.1);
     //box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 2px 0px;
 
     //box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 4px 0px;

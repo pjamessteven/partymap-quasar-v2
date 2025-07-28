@@ -28,14 +28,28 @@
             {{ $t('browse_page.the_ultimate_calendar') }} {{ currentYear }}!
           </div>
         </div>
-        <div class="tags q-mb-sm" v-if="!isLoadingInitial">
-          <TagExplorer
-            mode="explore"
-            :class="{
-              'q-px-lg q-mb-sm': $q.screen.gt.sm,
-              'q-px-md': $q.screen.lt.md,
-            }"
-          />
+        <div
+          class="tags q-mb-sm"
+          v-if="!isLoadingInitial"
+          :class="{
+            'q-px-md q-mt-md': $q.screen.lt.md,
+            'q-px-lg q-mb-lg': $q.screen.gt.sm,
+          }"
+        >
+          <div class="text-large metropolis bolder q-mb-sm">
+            <div v-if="currentCountry" class="flex items-center">
+              <span v-if="$route.params.region"
+                >{{ $route.params.region }},&nbsp;</span
+              >{{ currentCountry?.name }}&nbsp;<span
+                style="text-transform: capitalize"
+                >{{ $t('tags.top_tags') }}</span
+              >
+            </div>
+            <span v-else>
+              {{ $t('nearby_view.hot_tags_around_world') }}
+            </span>
+          </div>
+          <TagExplorer mode="explore" />
         </div>
         <div class="flex column" v-if="!isLoadingInitial">
           <div

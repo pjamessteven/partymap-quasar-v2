@@ -15,7 +15,6 @@
           <q-input
             outlined
             autocapitalize="off"
-            filled
             hide-bottom-space
             v-bind:label="$t('auth.username')"
             v-model="username"
@@ -27,7 +26,6 @@
 
           <q-input
             outlined
-            filled
             autocapitalize="off"
             class="q-mt-md"
             type="email"
@@ -41,7 +39,6 @@
 
           <q-input
             outlined
-            filled
             class="q-mt-md"
             hide-bottom-space
             v-bind:label="$t('auth.password')"
@@ -53,7 +50,6 @@
           />
           <q-input
             outlined
-            filled
             class="q-mt-md"
             hide-bottom-space
             v-bind:label="$t('auth.password_confirm')"
@@ -185,7 +181,7 @@ export default {
       } else if (
         // eslint-disable-next-line
         /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/.test(
-          val
+          val,
         )
       ) {
         return true;

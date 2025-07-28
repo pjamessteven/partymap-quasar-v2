@@ -40,7 +40,6 @@
         <NavigationBar color="white" />
       </div>
     </div>
-
     <transition
       appear
       enter-active-class="animated fadeIn slow"
@@ -62,17 +61,12 @@
         </div>
       </div>
     </transition>
-    <transition
-      appear
-      enter-active-class="animated fadeIn"
-      leave-active-class="animated fadeOut"
-    >
-      <MenuBarButtons
-        color="white"
-        class="menubar-item right-buttons"
-        :class="{ 'menubar-item-inverted': iconColor === 'black' }"
-      />
-    </transition>
+
+    <MenuBarButtons
+      color="white"
+      class="menubar-item right-buttons"
+      :class="{ 'menubar-item-inverted': iconColor === 'black' }"
+    />
   </div>
 </template>
 
@@ -171,6 +165,7 @@ export default {
       'menubarOpacity',
       'sidebarOpacity',
       'routerHistory',
+      'desktopSidebarShowing',
     ]),
     ...mapWritableState(useMainStore, [
       'sidebarPanel',
@@ -247,6 +242,7 @@ export default {
           (!this.$q.dark.isActive && this.$route.name === 'Explore') ||
           (this.$q.screen.gt.lg &&
             this.$route.name === 'EventPage' &&
+            this.desktopSidebarShowing &&
             !this.$q.dark.isActive)
         ) {
           return 'black';

@@ -86,12 +86,14 @@
         :pixel-ratio="pixelRatio"
         :map-style="currentMapStyleUrl"
         :trackResize="true"
+        :fadeDuration="300"
         :validateStyle="false"
         @map:movestart="movestart"
         @map:moveend="moveend"
         @map:click="mapClick"
         @map:move="moving"
         @map:load="mapLoaded"
+        :zoom="zoom"
         :hash="
           $route.name === 'Explore' &&
           mainStore.sidebarPanel !== 'nearby' &&
@@ -212,14 +214,21 @@ const { t } = useI18n();
 const mapStore = useMapStore();
 const searchStore = useSearchStore();
 
-const { blockUpdates, peekMap, focusMarker, currentMapStyleUrl, mapStyle } =
-  storeToRefs(mapStore);
+const {
+  blockUpdates,
+  peekMap,
+  focusMarker,
+  currentMapStyleUrl,
+  mapStyle,
+  eventDateHoverMarker,
+} = storeToRefs(mapStore);
 
 const { pixelRatio } = useDevicePixelRatio();
 
 const $route = useRoute();
 const $router = useRouter();
 
+const zoom = ref(2.5);
 const showPoints = ref(true);
 
 const mainStore = useMainStore();
@@ -273,6 +282,49 @@ const updateMarkers = () => {
   source?.setData(mappedPoints.value);
 };
 
+const updateHoverMarker = (location: LngLat) => {
+  const existingSource = map.map?.getSource(
+    'hoverMarker',
+  ) as maplibregl.GeoJSONSource;
+
+  if (location) {
+    const hoverMarker: FeatureCollection<Geometry> = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: [],
+          geometry: {
+            type: 'Point',
+            coordinates: [location.lng, location.lat],
+          },
+        },
+      ],
+    };
+
+    if (existingSource) {
+      existingSource.setData(hoverLocationData);
+    } else {
+      map.map?.addSource('hoverMarker', {
+        type: 'geojson',
+        data: hoverMarker,
+      });
+      map.map?.addLayer({
+        id: 'hoverMarker',
+        type: 'symbol',
+        source: 'hoverMarker',
+        layout: {
+          'icon-image': 'bouncing-marker',
+          'icon-ignore-placement': true,
+        },
+      });
+    }
+  } else if (existingSource) {
+    map?.map.removeLayer('hoverMarker');
+    map?.map.removeSource('hoverMarker');
+  }
+};
+
 const updateLocationMarker = (userLocation: LngLat) => {
   const userLocationData: FeatureCollection<Geometry> = {
     type: 'FeatureCollection',
@@ -317,9 +369,40 @@ onMounted(async () => {
   if (focusMarker.value) {
     setFocusMarker(focusMarker.value);
   }
+  console.log('GOO');
 
   if (map.map) {
     mapStateToStore();
+    const defaultLocation = { lat: -41.2865, lng: 174.7762 }; // wellington, nz
+
+    // don't think this is really doing much but maybe it is
+    if ($route.name !== 'EventPage') {
+      if (mainStore.sidebarPanel === 'nearby') {
+        map.map?.flyTo(
+          {
+            padding: getNearbyPagePadding(),
+            duration: 0,
+            center: mainStore.userLocation || defaultLocation,
+            zoom: mainStore.userLocation ? getNearbyPageZoom() : 2,
+          },
+          { ignoreMoveEvents: true },
+        );
+      } else {
+        map.map?.flyTo(
+          {
+            zoom: mainStore.userLocation ? getNearbyPageZoom() : 2,
+            center: mainStore.userLocation || defaultLocation,
+            padding: getDefaultPadding(),
+            duration: 0,
+          },
+          { ignoreMoveEvents: true },
+        );
+
+        if (Screen.gt.xs && mainStore.sidebarPanel == 'explore') {
+          debouncedReverseGeocode(map.map?.getCenter(), map.map?.getZoom());
+        }
+      }
+    }
 
     let marker;
     let clusterMarker;
@@ -340,35 +423,21 @@ onMounted(async () => {
       });
 
     map.map?.addImage('pulsing-dot', pulsingDot, { pixelRatio: 2 });
+    map.map?.addImage('bouncing-marker', bouncingMarker(marker.data), {
+      pixelRatio: 2,
+    });
     mapStore.map = map.map;
   }
-
-  if ($route.name !== 'EventPage') {
-    if (mainStore.sidebarPanel === 'nearby') {
-      map.map?.flyTo(
-        {
-          padding: getNearbyPagePadding(),
-          duration: 0,
-          center: mainStore.userLocation || undefined,
-          zoom: mainStore.userLocation ? 7 : undefined,
-        },
-        { ignoreMoveEvents: true },
-      );
-    } else {
-      map.map?.flyTo(
-        {
-          padding: getDefaultPadding(),
-          duration: 0,
-        },
-        { ignoreMoveEvents: true },
-      );
-
-      if (Screen.gt.xs && mainStore.sidebarPanel == 'explore') {
-        debouncedReverseGeocode(map.map?.getCenter(), map.map?.getZoom());
-      }
-    }
-  }
 });
+
+watch(
+  () => eventDateHoverMarker,
+  (to, from) => {
+    console.log('hover');
+    updateHoverMarker(to.value);
+  },
+  { deep: true },
+);
 
 watch(
   () => $route.name,
@@ -406,11 +475,11 @@ watch(
       flyTo({
         center: newv,
         padding: getNearbyPagePadding(),
-        zoom: 6,
+        zoom: getNearbyPageZoom(),
       });
     }
     if (newv) {
-      updateLocationMarker(newv);
+      if (mainStore.fineLocation) updateLocationMarker(newv);
     }
   },
 );
@@ -423,7 +492,7 @@ watch(
       flyTo({
         center: mainStore.userLocation,
         padding: getNearbyPagePadding(),
-        zoom: 6,
+        zoom: getNearbyPageZoom(),
       });
       if (Screen.lt.sm) {
         showPoints.value = false;
@@ -438,7 +507,10 @@ watch(
         !mainStore.currentLocationFromSearch &&
         Screen.lt.sm
       ) {
-        flyTo({ center: mainStore.userLocation, zoom: 6 });
+        flyTo({
+          center: mainStore.userLocation,
+          zoom: getNearbyPageZoom() + 1,
+        });
       }
     }
   },
@@ -516,7 +588,7 @@ const debouncedClearMarkersAndLoadPoints = debounce(
 const debouncedReverseGeocode = debounce(
   async (coords, zoom) => {
     if (zoom <= 4) {
-      mainStore.currentLocationCity = t('nearby_view.this_area');
+      mainStore.currentLocationCity = undefined;
     } else {
       const reverseGeo = await mainStore.reverseGecodeLocation(coords, zoom);
       if (reverseGeo.country || reverseGeo.city) {
@@ -615,7 +687,11 @@ const getEventPagePadding = (): PaddingOptions => {
       right: 0,
     };
   } else if (Screen.gt.lg) {
-    return { ...getDefaultPadding(), bottom: window.innerHeight * 0.82 - 64 };
+    return {
+      ...getDefaultPadding(),
+      bottom: window.innerHeight * 0.82 - 64,
+      left: mainStore.desktopSidebarShowing ? getDefaultPadding().left : 0,
+    };
   } else {
     return {
       top: 0,
@@ -624,6 +700,20 @@ const getEventPagePadding = (): PaddingOptions => {
       right: 0,
     };
   }
+};
+
+const getNearbyPageZoom = (): number => {
+  let zoom = 4;
+  if (
+    mainStore.fineLocation ||
+    mainStore.currentLocationCity !== mainStore.currentLocationCountry // case for low accuracy result
+  ) {
+    zoom = 8;
+  }
+  if (Screen.lt.md) {
+    zoom -= 1;
+  }
+  return zoom;
 };
 
 const getNearbyPagePadding = (): PaddingOptions => {
@@ -851,17 +941,6 @@ const onClickPoint = (e: MapLayerMouseEvent) => {
         },
       });
     } else {
-      // filter markers
-      map.map?.setFilter('clusters', [
-        '==',
-        ['get', 'place_id'],
-        properties.place_id,
-      ]);
-      map.map?.setFilter('unclustered-points', [
-        '==',
-        ['get', 'place_id'],
-        properties.place_id,
-      ]);
       // show event page
       focusMarker.value = {
         lat: properties.lat,
@@ -878,6 +957,17 @@ const onClickPoint = (e: MapLayerMouseEvent) => {
           name: events[0].name.replace(/ /g, '_'),
         },
       });
+      // filter markers
+      map.map?.setFilter('clusters', [
+        '==',
+        ['get', 'place_id'],
+        properties.place_id,
+      ]);
+      map.map?.setFilter('unclustered-points', [
+        '==',
+        ['get', 'place_id'],
+        properties.place_id,
+      ]);
     }
   }
 };
@@ -921,7 +1011,7 @@ watch(focusMarker, (newval: LngLat | null) => {
       if (mainStore.sidebarPanel === 'nearby') {
         flyTo({
           center: mapStore.exploreMapView.latlng,
-          zoom: mapStore.exploreMapView.zoom,
+          zoom: getNearbyPageZoom(),
           padding: getNearbyPagePadding(),
         });
       } else {
@@ -946,7 +1036,7 @@ const setFocusMarker = (coords: LngLat) => {
   flyTo({
     center: coords,
     padding: getEventPagePadding(),
-    zoom: currentZoom && currentZoom > 9 ? currentZoom : 9,
+    zoom: currentZoom && currentZoom > 12 ? currentZoom : 12,
   });
 };
 
@@ -1000,6 +1090,61 @@ const pulsingDot = {
   },
 };
 
+// --- Bouncing Marker Logic (adapted for props) ---
+const bouncingMarker = (markerData) => {
+  const BOUNCE_HEIGHT = 20; // Adjust this value for how high the marker bounces
+  const BOUNCE_DURATION = 1000; // Adjust for bounce speed (milliseconds)
+  const MARKER_SIZE = 66; // **Crucial: Adjust this to your WebP image's intrinsic width/height**
+
+  return {
+    width: 20,
+    height: 40 + BOUNCE_HEIGHT,
+    // Initial dummy data, will be updated by render()
+    data: new Uint8Array(MARKER_SIZE * (MARKER_SIZE + BOUNCE_HEIGHT) * 4),
+    markerData: markerData,
+    onAdd() {
+      const canvas = document.createElement('canvas');
+      canvas.width = this.width;
+      canvas.height = this.height;
+      this.context = canvas.getContext('2d');
+
+      if (!self.markerData) {
+        console.warn(
+          'Marker image not loaded yet. Ensure `loadWebPMarker` is called and awaited before adding the marker.',
+        );
+      }
+    },
+
+    render() {
+      if (!self.markerData || !this.context) {
+        return false; // Don't render if image not loaded or context not available
+      }
+
+      const t = (performance.now() % BOUNCE_DURATION) / BOUNCE_DURATION;
+      const bounceOffset = -Math.abs(Math.sin(t * Math.PI)) * BOUNCE_HEIGHT;
+
+      const context = this.context;
+      context.clearRect(0, 0, this.width, this.height);
+
+      const yPosition = this.height - MARKER_SIZE + bounceOffset;
+      context.drawImage(
+        self.markerData,
+        0,
+        yPosition,
+        MARKER_SIZE,
+        MARKER_SIZE,
+      );
+
+      this.data = context.getImageData(0, 0, this.width, this.height).data;
+
+      // Trigger repaint on the actual map instance
+      map.map?.triggerRepaint();
+
+      return true;
+    },
+  };
+};
+
 const computedPaintStyle = computed(() => {
   if (mapStyle.value === 'satellite') {
     return lightLabelPaint;
@@ -1029,6 +1174,59 @@ const darkLabelPaint = {
   'text-halo-color': '#FFFFFF',
   'text-halo-width': 1,
   'text-halo-blur': 1,
+};
+
+const hoverPointLayout = {
+  'text-size': [
+    'interpolate',
+    ['exponential', 1.5], // You can adjust the base of the exponential function
+    ['zoom'],
+    1,
+    12, // At zoom level 10
+    4,
+    13, // At zoom level 10
+    5,
+    13, // At zoom level 8
+    8,
+    13, // At zoom level 20
+  ],
+  'text-field': '{label}',
+  'text-font': ['Metropolis Regular'],
+  'text-offset': [0, 2], // Offset text below the icon
+  'text-allow-overlap': false,
+  // 'text-ignore-placement': false,
+  'text-anchor': 'top',
+  'text-optional': true,
+  //'icon-ignore-placement': true,
+  'icon-allow-overlap': false,
+  'text-allow-overlap': true,
+  'text-ignore-placement': true,
+  'symbol-avoid-edges': false,
+  'icon-image': 'marker-dark',
+  'icon-size': [
+    'interpolate',
+    ['exponential', 1.5], // You can adjust the base of the exponential function
+    ['zoom'],
+    1,
+    1, // At zoom level 10
+    6,
+    1, // At zoom level 8
+    20,
+    2, // At zoom level 20
+  ],
+  /*
+  'icon-size': [
+    'interpolate',
+    ['exponential', 1.5], // You can adjust the base of the exponential function
+    ['zoom'],
+    1,
+    0.2, // At zoom level 10
+    6,
+    0.8, // At zoom level 8
+    20,
+    1, // At zoom level 20
+  ],
+  */
 };
 
 const unclusteredPointLayout = {
@@ -1113,6 +1311,30 @@ const clusterCountLayout = {
 
   //'icon-allow-overlap': true,
 };
+
+function bounceAnimation(startTime, layerName) {
+  console.log('BOUNCE');
+  const duration = 300; // total bounce time in ms
+  const bounceHeight = 20; // vertical movement in pixels
+
+  function animate(time) {
+    const elapsed = time - startTime;
+    const t = elapsed / duration;
+
+    if (t >= 1) {
+      map?.map.setLayoutProperty(layerName, 'icon-translate', [0, 0]);
+      return;
+    }
+
+    // Apply a bounce easing function
+    const y = -bounceHeight * Math.abs(Math.sin(t * Math.PI * 2) * (1 - t));
+    map?.map.setLayoutProperty(layerName, 'icon-translate', [0, y]);
+
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(animate);
+}
 
 function useRef(arg0: boolean) {
   throw new Error('Function not implemented.');

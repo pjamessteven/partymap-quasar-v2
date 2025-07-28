@@ -38,7 +38,7 @@ export default {
   props: ['showing'], // bit of a hack, passing slot as a prop
   data() {
     return {
-      hiddenYPosition: window.innerHeight,
+      hiddenYPosition: process.env.CLIENT ? window?.innerHeight : 0,
     };
   },
   watch: {},
