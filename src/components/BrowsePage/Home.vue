@@ -37,81 +37,73 @@
   </div>
 </template>
 
-<script>
-import common from 'assets/common';
-import { mapActions, mapState } from 'pinia';
+<script setup lang="ts">
+import { ref, onMounted } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useI18n } from 'vue-i18n';
 import { useBrowseStore } from 'src/stores/browse';
 import BrowseTaggedEvents from './BrowseTaggedEvents.vue';
 import InnerLoading from 'src/components/InnerLoading.vue';
 
-export default {
-  name: 'FeaturedEvents',
-  components: {
-    BrowseTaggedEvents,
-    InnerLoading,
+defineProps<{
+  scrollPercentage?: number;
+}>();
+
+const { t } = useI18n();
+
+const browseStore = useBrowseStore();
+const { taggedEvents } = storeToRefs(browseStore);
+const { loadEventDates } = browseStore;
+
+const ready = ref(false);
+
+const items = {
+  nature: {
+    title: t('browse_page.nature'),
+    tagline: t('browse_page.nature_desc'),
+    description: '',
   },
-  props: {
-    props: ['scrollPercentage'], // needs to be defined as BrowsePage router-view will parse to all children, and if not handled will cause performance issues
+  burn: {
+    title: t('browse_page.burn'),
+    tagline: t('browse_page.burn_desc'),
+    description: '',
   },
-  data() {
-    return {
-      ready: false,
-      items: {
-        nature: {
-          title: this.$t('browse_page.nature'),
-          tagline: this.$t('browse_page.nature_desc'),
-          description: '',
-        },
-        burn: {
-          title: this.$t('browse_page.burn'),
-          tagline: this.$t('browse_page.burn_desc'),
-          description: '',
-        },
-        beach: {
-          title: this.$t('browse_page.beach'),
-          tagline: this.$t('browse_page.beach_desc'),
-          description: '',
-        },
-        psychedelic: {
-          title: this.$t('browse_page.psychedelic'),
-          tagline: this.$t('browse_page.psychedelic_desc'),
-          description: '',
-        },
-        sustainability: {
-          title: this.$t('browse_page.sustainability'),
-          tagline: this.$t('browse_page.sustainability_desc'),
-          description: '',
-        },
-        healing: {
-          title: this.$t('browse_page.healing'),
-          tagline: this.$t('browse_page.healing_desc'),
-          description: '',
-          tag: '',
-        },
-      },
-    };
+  beach: {
+    title: t('browse_page.beach'),
+    tagline: t('browse_page.beach_desc'),
+    description: '',
   },
-  activated() {},
-  async mounted() {
-    for (const tag of Object.keys(this.items)) {
-      if (Object.keys(this.taggedEvents).indexOf(tag) == -1) {
-        try {
-          await this.loadEventDates(tag);
-          this.ready = true;
-        } catch (e) {
-          console.log(e);
-        }
+  psychedelic: {
+    title: t('browse_page.psychedelic'),
+    tagline: t('browse_page.psychedelic_desc'),
+    description: '',
+  },
+  sustainability: {
+    title: t('browse_page.sustainability'),
+    tagline: t('browse_page.sustainability_desc'),
+    description: '',
+  },
+  healing: {
+    title: t('browse_page.healing'),
+    tagline: t('browse_page.healing_desc'),
+    description: '',
+    tag: '',
+  },
+};
+
+onMounted(async () => {
+  for (const tag of Object.keys(items)) {
+    if (!Object.keys(taggedEvents.value).includes(tag)) {
+      try {
+        await loadEventDates(tag);
+        ready.value = true;
+      } catch (e) {
+        console.log(e);
       }
     }
-    this.ready = true;
-  },
-  methods: { ...mapActions(useBrowseStore, ['loadEventDates']) },
-  watch: {},
-  computed: {
-    ...mapState(useBrowseStore, ['taggedEvents']),
-  },
-  created() {},
-};
+  }
+  ready.value = true;
+});
 </script>
 
 <style lang="scss" scoped>
