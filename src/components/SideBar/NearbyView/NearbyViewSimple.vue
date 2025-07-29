@@ -472,423 +472,306 @@
   </div>
 </template>
 
-<script>
+<script setup lang="ts">
+import {
+  ref,
+  computed,
+  onMounted,
+  onUnmounted,
+  watch,
+  onDeactivated,
+  onBeforeMount,
+  defineAsyncComponent,
+} from 'vue';
+import { useQuasar } from 'quasar';
+import { useRoute, useRouter } from 'vue-router';
+import { storeToRefs } from 'pinia';
+import _ from 'lodash';
+
+// Components
 import ArtistsComponent from './../ArtistsComponent.vue';
-import CustomQScroll from 'components/CustomQScroll.vue';
-import { mapActions, mapState, mapWritableState } from 'pinia';
-import { useQueryStore } from 'src/stores/query';
-import { useMainStore } from 'src/stores/main';
-import { useNearbyStore } from 'src/stores/nearby';
 import NearbyCountrySelect from './NearbyCountrySelect.vue';
-import AddEventDialog from 'components/dialogs/AddEventDialog.vue';
 import EventDateCardList from 'src/components/EventDateCardList.vue';
 import EventDatePosterList from 'src/components/EventDatePosterList.vue';
-//import EventDateViewOptions from 'src/components/EventDateViewOptions.vue';
 import InnerLoading from 'src/components/InnerLoading.vue';
-import { useAuthStore } from 'src/stores/auth';
-import EventDatePoster from 'src/components/EventDatePoster.vue';
-import EventDateCard from 'src/components/EventDateCard.vue';
 import DesktopDateSelect from './DesktopDateSelect.vue';
 import ControlSelect from 'src/components/Controls/ControlSelect.vue';
 import TagControl from 'src/components/Controls/TagControl.vue';
 import ArtistControl from 'src/components/Controls/ArtistControl.vue';
-import { useMapStore } from 'src/stores/map';
-import DesktopSearchComponent from 'src/components/Controls/DesktopSearchComponent.vue';
-
-import _ from 'lodash';
 import TagExplorer from '../../TagExplorer.vue';
-import { stubFalse } from 'lodash';
 
-export default {
-  name: 'NearbyView',
-  components: {
-    CustomQScroll,
-    ArtistsComponent,
-    EventDatePosterList,
-    EventDatePoster,
-    // EventDateViewOptions,
-    InnerLoading,
-    // EventDateCard,
-    NearbyCountrySelect,
-    DesktopDateSelect,
-    ControlSelect,
-    TagControl,
-    DesktopSearchComponent,
-    ArtistControl,
-    EventDateCardList,
-    TagExplorer,
-  },
-  data() {
-    return {
-      sidebarPanelReady: false,
-      showMessage: false,
-      scrollPosition: 0,
-      queryRadiusOptions: [
-        {
-          label: '10km',
-          value: 10000,
-        },
-        {
-          label: '20km',
-          value: 20000,
-        },
-        {
-          label: '50km',
-          value: 50000,
-        },
-        {
-          label: '100km',
-          value: 100000,
-        },
-        {
-          label: '200km',
-          value: 200000,
-        },
-        {
-          label: '500km',
-          value: 500000,
-        },
-        {
-          label: '1000km',
-          value: 1000000,
-        },
-        {
-          label: '2000km',
-          value: 2000000,
-        },
-        {
-          label: '5000km',
-          value: 5000000,
-        },
-        {
-          label: '10,000km',
-          value: 10000000,
-        },
-        {
-          label: '20,000km',
-          value: 20000000,
-        },
-      ],
-    };
-  },
+// Stores
+import { useQueryStore } from 'src/stores/query';
+import { useMainStore } from 'src/stores/main';
+import { useNearbyStore } from 'src/stores/nearby';
+import { useAuthStore } from 'src/stores/auth';
+import { useMapStore } from 'src/stores/map';
 
-  methods: {
-    ...mapActions(useMainStore, [
-      'loadIpInfo',
-      'getFineLocation',
-      'restoreUserLocation',
-    ]),
-    ...mapActions(useQueryStore, ['loadArtistOptions', 'loadTagOptions']),
-    ...mapActions(useNearbyStore, [
-      'loadEverything',
-      'loadNearbyArtists',
-      'loadNearbyEventDates',
-      'loadEventDates',
-    ]),
+const $q = useQuasar();
+const route = useRoute();
+const router = useRouter();
 
-    showAddEventDialog() {
-      this.$q
-        .dialog({
-          parent: this,
-          component: AddEventDialog,
+// Stores instances
+const mainStore = useMainStore();
+const queryStore = useQueryStore();
+const nearbyStore = useNearbyStore();
+const authStore = useAuthStore();
+const mapStore = useMapStore();
+
+// State and actions from stores
+const { currentUser } = storeToRefs(authStore);
+
+const {
+  enablePanelSwipeDown,
+  sidebarPanel,
+  menubarOpacity,
+  userLocationLoading,
+  userLocation,
+  currentLocation,
+  currentLocationFromSearch,
+  fineLocation,
+  compactView,
+} = storeToRefs(mainStore);
+const { getFineLocation, restoreUserLocation } = mainStore;
+
+const { controlTag, tagOptions, artistOptions, artistOptionsHasNext } =
+  storeToRefs(queryStore);
+const { loadArtistOptions } = queryStore;
+
+const {
+  queryRadius,
+  eventDates,
+  eventDatesPage,
+  loadingEverything,
+  nearbyTags,
+  nearbyArtists,
+  nearbyArtistsHasNext,
+  nearbyEventDates,
+  nearbyEventDatesLoading,
+  nearbyEventDatesHasNext,
+  nearbyEventDatesSuccess,
+  eventDatesHasNext,
+  eventDatesPages,
+} = storeToRefs(nearbyStore);
+const {
+  loadEverything,
+  loadNearbyArtists,
+  loadNearbyEventDates,
+  loadEventDates,
+} = nearbyStore;
+
+const { map } = storeToRefs(mapStore);
+
+// data
+const sidebarPanelReady = ref(false);
+const showMessage = ref(false);
+const scrollPosition = ref(0);
+const queryRadiusOptions = [
+  { label: '10km', value: 10000 },
+  { label: '20km', value: 20000 },
+  { label: '50km', value: 50000 },
+  { label: '100km', value: 100000 },
+  { label: '200km', value: 200000 },
+  { label: '500km', value: 500000 },
+  { label: '1000km', value: 1000000 },
+  { label: '2000km', value: 2000000 },
+  { label: '5000km', value: 5000000 },
+  { label: '10,000km', value: 10000000 },
+  { label: '20,000km', value: 20000000 },
+];
+
+// methods
+const debouncedLoadNearbyEventDates = _.debounce(loadNearbyEventDates, 150, {
+  leading: true,
+  trailing: false,
+});
+const debouncedLoadEventDates = _.debounce(loadEventDates, 150, {
+  leading: true,
+  trailing: false,
+});
+const debouncedLoadArtistOptions = _.debounce(loadArtistOptions, 300, {
+  leading: true,
+  trailing: false,
+});
+const debouncedLoadNearbyArtists = _.debounce(loadNearbyArtists, 300, {
+  leading: true,
+  trailing: false,
+});
+
+function showAddEventDialog() {
+  $q.dialog({
+    component: defineAsyncComponent(
+      () => import('components/dialogs/AddEventDialog.vue'),
+    ),
+  }).onOk((data: any) => {
+    if (!currentUser.value && data.host) {
+      router.push({
+        path: '/login',
+        query: { from: route.path },
+      });
+    } else if (data.host) {
+      router.push({
+        name: 'AddEventHost',
+      });
+    } else {
+      router.push({
+        name: 'AddEventPublic',
+      });
+    }
+  });
+}
+
+function onScroll(info: {
+  verticalPosition: number;
+  verticalPercentage: number;
+}) {
+  scrollPosition.value = info.verticalPosition;
+
+  if (info.verticalPosition > 0) {
+    enablePanelSwipeDown.value = false;
+  }
+  // infinite scrolling
+
+  if (info.verticalPercentage === 1) {
+    if (nearbyEventDatesHasNext.value && userLocation.value) {
+      console.log('userloc', userLocation.value);
+      debouncedLoadNearbyEventDates();
+    } else if (eventDatesHasNext.value) {
+      debouncedLoadEventDates();
+    }
+  }
+}
+function onScrollEnd() {
+  if (scrollPosition.value <= 1) {
+    enablePanelSwipeDown.value = true;
+  }
+}
+function addParamsToLocation(params: Record<string, any>) {
+  history.pushState(
+    {},
+    null,
+    route.path +
+      '?' +
+      Object.keys(params)
+        .map((key) => {
+          return encodeURIComponent(key) + '=' + encodeURIComponent(params[key]);
         })
-        .onOk((data) => {
-          if (!this.currentUser && data.host) {
-            this.$router.push({
-              path: '/login',
-              query: { from: this.$route.path },
-            });
-          } else if (data.host) {
-            this.$router.push({
-              name: 'AddEventHost',
-            });
-          } else {
-            this.$router.push({
-              name: 'AddEventPublic',
-            });
-          }
-        });
-    },
-    onScroll(info) {
-      this.scrollPosition = info.verticalPosition;
+        .join('&'),
+  );
+}
+function loadEventDatePage(page: number) {
+  // hidden pagination for SEO
+  addParamsToLocation({ global_page: page });
+  eventDates.value = null;
+  eventDatesPage.value = page;
+  loadEventDates();
+}
 
-      if (info.verticalPosition > 0) {
-        this.enablePanelSwipeDown = false;
-      }
-      // infinite scrolling
-
-      if (info.verticalPercentage === 1) {
-        if (this.nearbyEventDatesHasNext && this.userLocation) {
-          console.log('userloc', this.userLocation);
-          this.debouncedLoadNearbyEventDates();
-        } else if (this.eventDatesHasNext) {
-          this.debouncedLoadEventDates();
-        }
-      }
-    },
-    onScrollEnd() {
-      if (this.scrollPosition <= 1) {
-        this.enablePanelSwipeDown = true;
-      }
-    },
-    addParamsToLocation(params) {
-      history.pushState(
-        {},
-        null,
-        this.$route.path +
-          '?' +
-          Object.keys(params)
-            .map((key) => {
-              return (
-                encodeURIComponent(key) + '=' + encodeURIComponent(params[key])
-              );
-            })
-            .join('&'),
-      );
-    },
-
-    loadEventDatePage(page) {
-      // hidden pagination for SEO
-      this.addParamsToLocation({ global_page: page });
-      this.eventDates = null;
-      this.eventDatesPage = page;
-      this.loadEventDates();
-    },
-  },
-  watch: {
-    currentLocation: {
-      handler: function (newval, oldval) {
-        if (this.currentLocationFromSearch) {
-          if (newval && !oldval) {
-            this.loadEverything();
-            return;
-          } else if (newval && oldval) {
-            const locationHasSignficantlyChanged =
-              Math.round(newval.lat) !== Math.round(oldval.lat) ||
-              Math.round(newval.lng) !== Math.round(oldval.lng);
-            if (locationHasSignficantlyChanged) {
-              this.loadEverything();
-            }
-          }
-        }
-      },
-      //deep: true,
-    },
-    userLocation: {
-      handler: function (newval, oldval) {
-        if (newval && !oldval) {
-          this.loadEverything();
-          return;
-        } else if (newval && oldval) {
-          const locationHasSignficantlyChanged =
-            Math.round(newval.lat) !== Math.round(oldval.lat) ||
-            Math.round(newval.lng) !== Math.round(oldval.lng);
-          if (locationHasSignficantlyChanged) {
-            this.loadEverything();
-          }
-        }
-      },
-
-      //deep: true,
-    },
-    queryRadius: {
-      handler: function (newval, oldval) {
-        if (oldval !== null && oldval != newval) {
-          this.loadEverything();
-        }
-      },
-    },
-  },
-  computed: {
-    ...mapState(useAuthStore, ['currentUser']),
-    ...mapWritableState(useMainStore, [
-      'showPanel',
-      'showPanelBackground',
-      'enablePanelSwipeDown',
-      'sidebarPanel',
-      'menubarOpacity',
-      'sidebarExpanded',
-    ]),
-    ...mapState(useMainStore, [
-      'userLocationLoading',
-      'userLocation',
-      'currentLocation',
-      'currentLocationFromSearch',
-      'currentLocationCity',
-      'currentLocationCountry',
-      'fineLocation',
-      'compactView',
-    ]),
-    ...mapWritableState(useQueryStore, [
-      'controlTag',
-      'tagOptions',
-      'tagOptionsHasNext',
-      'artistOptions',
-      'artistOptionsHasNext',
-      'userEventDates',
-      'userEventDatesPage',
-      'userEventDatesHasNext',
-      'userEventDatesLoading',
-      'eventDatesGroupedByMonth',
-      'eventDates',
-      'eventDatesLoading',
-    ]),
-    ...mapWritableState(useNearbyStore, [
-      'queryRadius',
-      'eventDates',
-      'eventDatesPage',
-      'eventDatesLoading',
-    ]),
-    ...mapState(useNearbyStore, [
-      'loadingEverything',
-      'nearbyTags',
-      'nearbyTagsHasNext',
-      'nearbyTagsPage',
-      'nearbyTagsSuccess',
-      'nearbyArtists',
-      'nearbyArtistsHasNext',
-      'nearbyArtistsPage',
-      'nearbyArtistsSuccess',
-      'nearbyEventDates',
-      'nearbyEventDatesLoading',
-      'nearbyEventDatesHasNext',
-      'nearbyEventDatesPage',
-      'nearbyEventDatesSuccess',
-      'eventDatesHasNext',
-      'eventDatesPages',
-    ]),
-    ...mapWritableState(useMapStore, ['map']),
-    computedSidebarPanelReady() {
-      if (this.$q.screen.lt.sm) {
-        return this.sidebarPanelReady;
-      } else return this.sidebarPanelReady;
-    },
-    computedGridColumns() {
-      if (this.$q.screen.gt.lg) {
-        return `
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        `;
-      } else if (this.$q.screen.gt.sm) {
-        return `
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        `;
-      } else {
-        return `
-        grid-template-columns: repeat(1, minmax(0, 1fr));
-        `;
-      }
-    },
-
-    // make array of page numbers for SEO
-    eventDatesPageNumbers() {
-      var ans = [];
-      for (let i = 1; i <= this.eventDatesPages; i++) {
-        ans.push(i);
-      }
-      return ans;
-    },
-  },
-  beforeMount() {
-    window.prerenderReady = false;
-  },
-  created() {
-    this.debouncedLoadEverything = _.debounce(this.loadEverything, 300, {
-      leading: true,
-      trailing: false,
-    });
-    this.debouncedLoadNearbyEventDates = _.debounce(
-      this.loadNearbyEventDates,
-      150,
-      {
-        leading: true,
-        trailing: false,
-      },
-    );
-    this.debouncedLoadEventDates = _.debounce(this.loadEventDates, 150, {
-      leading: true,
-      trailing: false,
-    });
-    this.debouncedLoadArtistOptions = _.debounce(this.loadArtistOptions, 300, {
-      leading: true,
-      trailing: false,
-    });
-    this.debouncedLoadNearbyArtists = _.debounce(this.loadNearbyArtists, 300, {
-      leading: true,
-      trailing: false,
-    });
-  },
-  unmounted() {
-    this.menuBarOpacity = 1;
-  },
-
-  /*
-  async activated() {)
-    if (this.$q.screen.lt.sm || true) {
-      this.$refs.scroll.setScrollPercentage('vertical', 0);
-      setTimeout(() => {
-        this.sidebarPanelReady = true;
-      }, 350);
-    } else {
-      this.sidebarPanelReady = true;
-    }
-    if (this.userLocation) {
-      restoreUserLocation();
-    } else {
-      try {
-        await this.getFineLocation();
-      } catch {
-        await this.loadIpInfo();
+// watch
+watch(currentLocation, (newval, oldval) => {
+  if (currentLocationFromSearch.value) {
+    if (newval && !oldval) {
+      loadEverything();
+      return;
+    } else if (newval && oldval) {
+      const locationHasSignficantlyChanged =
+        Math.round(newval.lat) !== Math.round(oldval.lat) ||
+        Math.round(newval.lng) !== Math.round(oldval.lng);
+      if (locationHasSignficantlyChanged) {
+        loadEverything();
       }
     }
-    this.loadEverything();
-  },
-  */
-  deactivated() {
-    this.sidebarPanelReady = false;
-  },
-  async mounted() {
-    if (this.$q.screen.lt.sm || true) {
-      setTimeout(() => {
-        this.sidebarPanelReady = true;
-      }, 350);
-    } else {
-      this.sidebarPanelRedy = true;
+  }
+});
+watch(userLocation, (newval, oldval) => {
+  if (newval && !oldval) {
+    loadEverything();
+    return;
+  } else if (newval && oldval) {
+    const locationHasSignficantlyChanged =
+      Math.round(newval.lat) !== Math.round(oldval.lat) ||
+      Math.round(newval.lng) !== Math.round(oldval.lng);
+    if (locationHasSignficantlyChanged) {
+      loadEverything();
     }
+  }
+});
+watch(queryRadius, (newval, oldval) => {
+  if (oldval !== null && oldval != newval) {
+    loadEverything();
+  }
+});
 
-    // otherwise will change on route change
+// computed
+const computedSidebarPanelReady = computed(() => {
+  if ($q.screen.lt.sm) {
+    return sidebarPanelReady.value;
+  } else return sidebarPanelReady.value;
+});
 
-    if (this.userLocation) {
-      this.restoreUserLocation();
-      if (!this.nearbyEventDates || this.nearbyEventDates.length === 0) {
-        this.loadEverything();
-      }
-    } else {
-      // setting location will trigger loadEverything()
-      try {
-        await this.getFineLocation();
-      } catch {
-        // people don't like this
-        // because they've already explicitly said they don't want to give their location
-        // so this creeps them out
-        // await this.loadIpInfo();
-        if (this.eventDates?.length === 0) this.loadEverything();
-      }
+const eventDatesPageNumbers = computed(() => {
+  const ans = [];
+  for (let i = 1; i <= eventDatesPages.value; i++) {
+    ans.push(i);
+  }
+  return ans;
+});
+
+// lifecycle hooks
+onBeforeMount(() => {
+  (window as any).prerenderReady = false;
+});
+
+onUnmounted(() => {
+  menubarOpacity.value = 1;
+});
+
+onDeactivated(() => {
+  sidebarPanelReady.value = false;
+});
+
+onMounted(async () => {
+  if ($q.screen.lt.sm || true) {
+    setTimeout(() => {
+      sidebarPanelReady.value = true;
+    }, 350);
+  } else {
+    sidebarPanelReady.value = true;
+  }
+
+  // otherwise will change on route change
+
+  if (userLocation.value) {
+    restoreUserLocation();
+    if (!nearbyEventDates.value || nearbyEventDates.value.length === 0) {
+      loadEverything();
     }
-
-    if (this.$route.query.global_page) {
-      // used by hidden pagination for SEO
-      this.eventDatesPage = Number(this.$route.query.global_page);
-      await this.loadEventDates();
-      setTimeout(() => {
-        window.prerenderReady = true;
-      }, 300);
-    } else {
-      setTimeout(() => {
-        window.prerenderReady = true;
-      }, 300);
+  } else {
+    // setting location will trigger loadEverything()
+    try {
+      await getFineLocation();
+    } catch {
+      // people don't like this
+      // because they've already explicitly said they don't want to give their location
+      // so this creeps them out
+      // await this.loadIpInfo();
+      if (eventDates.value?.length === 0) loadEverything();
     }
-  },
-};
+  }
+
+  if (route.query.global_page) {
+    // used by hidden pagination for SEO
+    eventDatesPage.value = Number(route.query.global_page);
+    await loadEventDates();
+    setTimeout(() => {
+      (window as any).prerenderReady = true;
+    }, 300);
+  } else {
+    setTimeout(() => {
+      (window as any).prerenderReady = true;
+    }, 300);
+  }
+});
 </script>
 
 <style lang="scss" scoped>
