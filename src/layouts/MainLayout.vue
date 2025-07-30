@@ -140,7 +140,7 @@ import MenuBar from 'components/MenuBar/MenuBar.vue';
 import MenuBarLogo from 'src/components/MenuBar/MenuBarLogo.vue';
 import NavigationBar from 'src/components/NavigationBar.vue';
 import MobileSideBar from 'src/components/SideBar/MobileSideBar.vue';
-import { mapWritableState, mapActions } from 'pinia';
+import { mapWritableState, mapActions, mapState } from 'pinia';
 import { useMapStore } from 'src/stores/map';
 import { useMainStore } from 'src/stores/main';
 import { useEventStore } from 'src/stores/event';
@@ -258,9 +258,10 @@ export default {
     ...mapWritableState(useMapStore, [
       'blockUpdates',
       'focusMarker',
-      'currentMapStyleUrl',
       'peekMap',
     ]),
+    ...mapState(useMapStore, ['currentMapStyleUrl']),
+    ...mapState(useMainStore, ['desktopSidebarShowing']),
     ...mapWritableState(useMainStore, [
       'showSidebar',
       'overlayOpacity',
@@ -270,7 +271,6 @@ export default {
       'sidebarOpacity',
       'disableAnimations',
       'sidebarMinimized',
-      'desktopSidebarShowing',
     ]),
     ...mapWritableState(useEventStore, ['event']),
     showSearchForRoute() {
