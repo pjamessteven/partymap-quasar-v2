@@ -133,92 +133,164 @@
   </div>
 </template>
 
-<script lang="ts">
-//import MainMap from 'src/components/MainMap/MainMap.vue';
+<script setup lang="ts">
+import {
+  ref,
+  computed,
+  defineAsyncComponent,
+  onBeforeMount,
+  onMounted,
+  nextTick,
+} from 'vue';
+import { useRoute, onBeforeRouteUpdate } from 'vue-router';
+import { useQuasar } from 'quasar';
+import { storeToRefs } from 'pinia';
 import SideBar from 'components/SideBar/SideBar.vue';
 import MenuBar from 'components/MenuBar/MenuBar.vue';
-import MenuBarLogo from 'src/components/MenuBar/MenuBarLogo.vue';
 import NavigationBar from 'src/components/NavigationBar.vue';
 import MobileSideBar from 'src/components/SideBar/MobileSideBar.vue';
-import { mapWritableState, mapActions, mapState } from 'pinia';
+import DesktopSearchComponent from '../components/Controls/DesktopSearchComponent.vue';
 import { useMapStore } from 'src/stores/map';
 import { useMainStore } from 'src/stores/main';
 import { useEventStore } from 'src/stores/event';
-import { i18n, setI18nLanguage, loadLocaleMessages } from 'src/boot/i18n.ts';
-import { defineAsyncComponent } from 'vue';
-import DesktopSearchComponent from '../components/Controls/DesktopSearchComponent.vue';
-export default {
-  components: {
-    SideBar,
-    MobileSideBar,
-    MenuBar,
-    MenuBarLogo,
-    NavigationBar,
-    DesktopSearchComponent,
-    MainMap: defineAsyncComponent(
-      () => import('/src/components/MainMap/MainMap.vue'),
-    ),
-  },
-  data() {
-    return {
-      overlayOpacityTransition: true,
-      eventPageTransition: false,
-      isMainMapLoaded: false,
-    };
-  },
-  methods: {
-    ...mapActions(useMainStore, ['setLocale', 'forceUpdate']),
-    clickOverlay() {
-      this.showPanel = false;
-      this.sidebarPanel = 'explore';
-    },
-  },
-  beforeRouteUpdate(to, from, next) {
-    if (to.name === 'EventPage' || to.name === 'Explore') {
-      this.isMainMapLoaded = true;
-    }
+import { i18n } from 'src/boot/i18n.ts';
 
-    if (
-      (from.name === 'Explore' && to.name !== 'Explore') ||
-      (from.name === 'BrowseEventDateList' && to.name !== 'BrowseEventDateList')
-    ) {
-      this.blockUpdates = true;
-      // blockUpdates is re-enabled in Map.vue at map.
+const MainMap = defineAsyncComponent(
+  () => import('/src/components/MainMap/MainMap.vue'),
+);
+
+const overlayOpacityTransition = ref(true);
+const eventPageTransition = ref(false);
+const isMainMapLoaded = ref(false);
+
+const $q = useQuasar();
+const route = useRoute();
+
+const mapStore = useMapStore();
+const { blockUpdates, focusMarker, peekMap, currentMapStyleUrl } =
+  storeToRefs(mapStore);
+
+const mainStore = useMainStore();
+const { setLocale } = mainStore;
+const {
+  desktopSidebarShowing,
+  showSidebar,
+  overlayOpacity,
+  showPanel,
+  showPanelBackground,
+  sidebarPanel,
+  sidebarOpacity,
+  disableAnimations,
+  sidebarMinimized,
+} = storeToRefs(mainStore);
+
+const eventStore = useEventStore();
+const { event } = storeToRefs(eventStore);
+
+function clickOverlay() {
+  showPanel.value = false;
+  sidebarPanel.value = 'explore';
+}
+
+onBeforeRouteUpdate((to, from, next) => {
+  if (to.name === 'EventPage' || to.name === 'Explore') {
+    isMainMapLoaded.value = true;
+  }
+
+  if (
+    (from.name === 'Explore' && to.name !== 'Explore') ||
+    (from.name === 'BrowseEventDateList' && to.name !== 'BrowseEventDateList')
+  ) {
+    blockUpdates.value = true;
+    // blockUpdates is re-enabled in Map.vue at map.
+  }
+  if (to.name === 'Explore') {
+    sidebarOpacity.value = 1;
+    setTimeout(() => {
+      overlayOpacityTransition.value = true;
+    }, 500);
+  }
+
+  if (to.name === 'EventPage') {
+    sidebarOpacity.value = 0;
+    overlayOpacityTransition.value = false;
+    if (from.name === 'Explore') {
+      // dont transition to eventpage from explore/artist pages on desktop
+      eventPageTransition.value = true;
+    } else {
+      eventPageTransition.value = false;
     }
+  }
+  if (from.name === 'EventPage') {
+    sidebarOpacity.value = 1;
+    // focusMarker is set null here so we can transition out the event page in EventPage.vue onBeforeRouteLeave
+    // before the map starts to move
+    focusMarker.value = null;
     if (to.name === 'Explore') {
-      this.sidebarOpacity = 1;
-      setTimeout(() => {
-        this.overlayOpacityTransition = true;
-      }, 500);
+      // dont transition to eventpage from explore/artist pages on desktop
+      eventPageTransition.value = true;
+    } else {
+      eventPageTransition.value = false;
     }
+  }
 
-    if (to.name === 'EventPage') {
-      this.sidebarOpacity = 0;
-      this.overlayOpacityTransition = false;
-      if (from.name === 'Explore') {
-        // dont transition to eventpage from explore/artist pages on desktop
-        this.eventPageTransition = true;
+  nextTick(() => {
+    next();
+  });
+});
+
+onBeforeMount(() => {
+  // set date locale (best locale is chosen in i18n.ts boot file)
+  setLocale(i18n.global.locale.value);
+});
+
+onMounted(() => {
+  if (route.name === 'EventPage' || route.name === 'Explore') {
+    isMainMapLoaded.value = true;
+  }
+});
+
+const computedSidebarOpacity = computed(() => {
+  return `opacity: ${sidebarOpacity.value}`;
+});
+
+const computedSidebarOverlayStyle = computed(() => {
+  if (!showPanelBackground.value) {
+    return 'opacity: 0; pointer-events: none!important; ';
+  } else {
+    return 'opacity: 1';
+  }
+});
+
+const computedOverlayStyle = computed(() => {
+  if (route.name === 'EventPage') {
+    if ($q.screen.lt.sm) {
+      if ($q.dark.isActive) {
+        return `opacity: ${overlayOpacity.value}; background: linear-gradient(black, black 50%, #060606 50%, #060606 100%)!important`;
       } else {
-        this.eventPageTransition = false;
+        return `opacity: ${overlayOpacity.value}; background: linear-gradient(black, black 50%, #f5f5f5 50%, #f5f5f5 100%)!important`;
+      }
+    } else {
+      if ($q.dark.isActive) {
+        return `opacity: ${overlayOpacity.value}; background: black!important`;
+      } else {
+        return `opacity: ${overlayOpacity.value}; background: #f5f5f5!important`;
       }
     }
-    if (from.name === 'EventPage') {
-      this.sidebarOpacity = 1;
-      // focusMarker is set null here so we can transition out the event page in EventPage.vue onBeforeRouteLeave
-      // before the map starts to move
-      this.focusMarker = null;
-      if (to.name === 'Explore') {
-        // dont transition to eventpage from explore/artist pages on desktop
-        this.eventPageTransition = true;
-      } else {
-        this.eventPageTransition = false;
-      }
-    }
-
-    this.$nextTick(() => {
-      next();
-    });
-  },
+  } else {
+    if (
+      route.name !== 'Explore' &&
+      route.meta.mapOverlay === false &&
+      $q.screen.gt.xs
+    )
+      return 'opacity: 1; pointer-events: all';
+    else return 'opacity: 0';
+  }
+});
+</script>
+<script lang="ts">
+import { i18n, setI18nLanguage, loadLocaleMessages } from 'src/boot/i18n.ts';
+export default {
   async beforeRouteEnter(to, from, next) {
     const routeLocale = to.params.lang;
 
@@ -230,11 +302,11 @@ export default {
     const locale = routeLocale || userLangPref;
     // set i18n language
     if (locale) {
-      await loadLocaleMessages(i18n, locale);
-      setI18nLanguage(i18n, locale);
+      await loadLocaleMessages(i18n, locale as string);
+      setI18nLanguage(i18n, locale as string);
     }
     if (userLangPref) {
-      next((vm) => {
+      next((vm: any) => {
         vm.$router.replace({
           ...to,
           params: { ...to.params, lang: userLangPref },
@@ -243,74 +315,6 @@ export default {
     } else {
       next();
     }
-  },
-  beforeMount() {
-    // set date locale (best locale is chosen in i18n.ts boot file)
-    this.setLocale(i18n.global.locale.value);
-  },
-  mounted() {
-    if (this.$route.name === 'EventPage' || this.$route.name === 'Explore') {
-      this.isMainMapLoaded = true;
-    }
-  },
-
-  computed: {
-    ...mapWritableState(useMapStore, [
-      'blockUpdates',
-      'focusMarker',
-      'peekMap',
-    ]),
-    ...mapState(useMapStore, ['currentMapStyleUrl']),
-    ...mapState(useMainStore, ['desktopSidebarShowing']),
-    ...mapWritableState(useMainStore, [
-      'showSidebar',
-      'overlayOpacity',
-      'showPanel',
-      'showPanelBackground', //mobile only
-      'sidebarPanel',
-      'sidebarOpacity',
-      'disableAnimations',
-      'sidebarMinimized',
-    ]),
-    ...mapWritableState(useEventStore, ['event']),
-    showSearchForRoute() {
-      return this.$route.name === 'Explore';
-    },
-    computedSidebarOpacity() {
-      return `opacity: ${this.sidebarOpacity}`;
-    },
-    computedSidebarOverlayStyle() {
-      if (!this.showPanelBackground) {
-        return 'opacity: 0; pointer-events: none!important; ';
-      } else {
-        return 'opacity: 1';
-      }
-    },
-    computedOverlayStyle() {
-      if (this.$route.name === 'EventPage') {
-        if (this.$q.screen.lt.sm) {
-          if (this.$q.dark.isActive) {
-            return `opacity: ${this.overlayOpacity}; background: linear-gradient(black, black 50%, #060606 50%, #060606 100%)!important`;
-          } else {
-            return `opacity: ${this.overlayOpacity}; background: linear-gradient(black, black 50%, #f5f5f5 50%, #f5f5f5 100%)!important`;
-          }
-        } else {
-          if (this.$q.dark.isActive) {
-            return `opacity: ${this.overlayOpacity}; background: black!important`;
-          } else {
-            return `opacity: ${this.overlayOpacity}; background: #f5f5f5!important`;
-          }
-        }
-      } else {
-        if (
-          this.$route.name !== 'Explore' &&
-          this.$route.meta.mapOverlay === false &&
-          this.$q.screen.gt.xs
-        )
-          return 'opacity: 1; pointer-events: all';
-        else return 'opacity: 0';
-      }
-    },
   },
 };
 </script>
