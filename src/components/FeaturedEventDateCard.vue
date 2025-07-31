@@ -223,19 +223,21 @@
             class="image-container shadow-2xl q-mr-md"
             v-if="imgThumbUrl"
           >
-            <transition appear enter-active-class="animated fadeIn slow">
-              <img :src="imgThumbXsUrl" class="not-loaded" />
-            </transition>
-            <transition appear enter-active-class="animated fadeIn slow">
-              <img
-                ref="imgThumb"
-                :src="imgThumbUrl"
-                @load="onLoadedThumb"
-                v-show="loadedImage"
-                style="z-index: 3"
-                class="loaded"
-              />
-            </transition>
+            <div class="image-wrapper">
+              <transition appear enter-active-class="animated fadeIn slow">
+                <img :src="imgThumbXsUrl" class="placeholder-bg" />
+              </transition>
+              <transition appear enter-active-class="animated fadeIn slow">
+                <img
+                  ref="imgThumb"
+                  :src="imgThumbUrl"
+                  @load="onLoadedThumb"
+                  v-show="loadedImage"
+                  class="loaded"
+                />
+              </transition>
+            </div>
+            <img :src="imgThumbXsUrl" class="sizer" />
           </div>
         </div>
         <div class="q-px-md q-pb-sm q-mb-xs" v-if="event && $q.screen.lt.md">
@@ -518,42 +520,48 @@ export default {
 
     .image-container {
       position: relative;
-      z-index: 1;
+      height: 100%; // from flex parent
 
-      height: 100%;
-
-      &:before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-image: v-bind("`url('${imgThumbXsUrl}')`");
-        background-size: cover;
-        background-position: center;
-        filter: blur(2px);
-        z-index: 2;
-      }
-
-      img {
-        pointer-events: none;
-
-        //object-fit: cover;
-      }
-      .loaded {
-        top: 0;
-        left: 0;
-        position: absolute;
-        height: 100%;
-        width: 100%;
-      }
-      .not-loaded {
-        position: relative;
+      // The sizer image will determine the width
+      .sizer {
         height: 100%;
         width: auto;
         opacity: 0;
-        display: block;
+        display: block; // important
+        pointer-events: none;
+      }
+
+      .image-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 9px; // user wants border-radius
+        overflow: hidden; // needed to clip the scaled background
+        z-index: 1;
+
+        .placeholder-bg {
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          object-fit: cover; // cover the area
+          transform: scale(1.2);
+          filter: blur(2px);
+          z-index: 2;
+          pointer-events: none;
+        }
+
+        .loaded {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          z-index: 3;
+          pointer-events: none;
+        }
       }
     }
   }
