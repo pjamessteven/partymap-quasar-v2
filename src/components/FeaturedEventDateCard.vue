@@ -39,14 +39,37 @@
       >
         <div class="ed-card-bg" :style="getBottomBgImgStyle()" />
         <div
-          class="ed-card-content flex row no-wrap q-pa-lg grow"
+          class="ed-card-content q-pa-lg grow"
           style="width: 100%"
         >
           <!-- mouseover.stop is to fix a stupid ios bug relating to q-scroll-area having a mouseover event and causing the user to have to double click on items-->
 
           <div
+            :layout-id="'event-image-' + event.event_id + '-' + imgThumbUrl"
+            class="image-container shadow-2xl q-ml-md"
+            v-if="imgThumbUrl"
+            style="float: right"
+          >
+            <div class="image-wrapper">
+              <transition appear enter-active-class="animated fadeIn slow">
+                <img :src="imgThumbXsUrl" class="placeholder-bg" />
+              </transition>
+              <transition appear enter-active-class="animated fadeIn slow">
+                <img
+                  ref="imgThumb"
+                  :src="imgThumbUrl"
+                  @load="onLoadedThumb"
+                  v-show="loadedImage"
+                  class="loaded"
+                />
+              </transition>
+            </div>
+            <img :src="imgThumbXsUrl" class="sizer" />
+          </div>
+
+          <div
             class="flex column justify-between"
-            style="overflow: hidden; flex-grow: 1; min-width: 0"
+            style="overflow: hidden; height: 100%"
           >
             <div class="flex column">
               <div
@@ -218,28 +241,6 @@
             </div>
           </div>
 
-          <div
-            :layout-id="'event-image-' + event.event_id + '-' + imgThumbUrl"
-            class="image-container shadow-2xl q-ml-md"
-            v-if="imgThumbUrl"
-            style="flex-shrink: 0"
-          >
-            <div class="image-wrapper">
-              <transition appear enter-active-class="animated fadeIn slow">
-                <img :src="imgThumbXsUrl" class="placeholder-bg" />
-              </transition>
-              <transition appear enter-active-class="animated fadeIn slow">
-                <img
-                  ref="imgThumb"
-                  :src="imgThumbUrl"
-                  @load="onLoadedThumb"
-                  v-show="loadedImage"
-                  class="loaded"
-                />
-              </transition>
-            </div>
-            <img :src="imgThumbXsUrl" class="sizer" />
-          </div>
         </div>
         <div class="q-px-md q-pb-sm q-mb-xs" v-if="event && $q.screen.lt.md">
           <div class="grow flex ellipsis items-center" style="max-width: 100%">
