@@ -39,17 +39,15 @@
       >
         <div class="ed-card-bg" :style="getBottomBgImgStyle()" />
         <div
-          class="ed-card-content q-pa-lg grow"
-          style="
-            width: 100%;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            gap: 1rem;
-          "
+          class="ed-card-content flex row no-wrap q-pa-lg grow"
+          style="width: 100%"
         >
           <!-- mouseover.stop is to fix a stupid ios bug relating to q-scroll-area having a mouseover event and causing the user to have to double click on items-->
 
-          <div class="flex column justify-between" style="overflow: hidden">
+          <div
+            class="flex column justify-between"
+            style="overflow: hidden; flex-grow: 1; min-width: 0"
+          >
             <div class="flex column">
               <div
                 class="ed-card-header flex row justify-between items-start no-wrap ellipsis"
@@ -222,8 +220,9 @@
 
           <div
             :layout-id="'event-image-' + event.event_id + '-' + imgThumbUrl"
-            class="image-container shadow-2xl"
+            class="image-container shadow-2xl q-ml-md"
             v-if="imgThumbUrl"
+            style="flex-shrink: 0"
           >
             <div class="image-wrapper">
               <transition appear enter-active-class="animated fadeIn slow">
