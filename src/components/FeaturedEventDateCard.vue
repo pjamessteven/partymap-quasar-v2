@@ -217,16 +217,14 @@
               </q-btn>
             </div>
           </div>
+
           <div
             :layout-id="'event-image-' + event.event_id + '-' + imgThumbUrl"
             class="image-container shadow-2xl q-mr-md"
             v-if="imgThumbUrl"
           >
             <transition appear enter-active-class="animated fadeIn slow">
-              <img
-                :src="imgThumbXsUrl"
-                class="not-loaded"
-              />
+              <img :src="imgThumbXsUrl" class="not-loaded" />
             </transition>
             <transition appear enter-active-class="animated fadeIn slow">
               <img
@@ -517,11 +515,11 @@ export default {
       //color: white !important;
       font-size: small;
     }
+
     .image-container {
       position: relative;
       z-index: 1;
-      border-radius: 9px;
-      overflow: hidden;
+
       height: 100%;
 
       &:before {
@@ -535,7 +533,6 @@ export default {
         background-size: cover;
         background-position: center;
         filter: blur(2px);
-        transform: scale(1.2);
         z-index: 2;
       }
 
