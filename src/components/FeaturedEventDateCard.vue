@@ -224,7 +224,6 @@
           >
             <transition appear enter-active-class="animated fadeIn slow">
               <img
-                style="filter: blur(2px); transform: scale(1.2); z-index: 2"
                 :src="imgThumbXsUrl"
                 class="not-loaded"
               />
@@ -522,6 +521,22 @@ export default {
       position: relative;
       z-index: 1;
       border-radius: 9px;
+      overflow: hidden;
+
+      &:before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: v-bind("`url('${imgThumbXsUrl}')`");
+        background-size: cover;
+        background-position: center;
+        filter: blur(2px);
+        transform: scale(1.2);
+        z-index: 2;
+      }
 
       img {
         pointer-events: none;
@@ -539,6 +554,7 @@ export default {
         position: relative;
         height: 100%;
         width: auto;
+        opacity: 0;
       }
     }
   }
