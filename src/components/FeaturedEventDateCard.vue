@@ -38,10 +38,7 @@
         }"
       >
         <div class="ed-card-bg" :style="getBottomBgImgStyle()" />
-        <div
-          class="ed-card-content q-pa-lg grow"
-          style="width: 100%"
-        >
+        <div class="ed-card-content q-pa-lg grow" style="width: 100%">
           <!-- mouseover.stop is to fix a stupid ios bug relating to q-scroll-area having a mouseover event and causing the user to have to double click on items-->
 
           <div
@@ -186,7 +183,7 @@
 
               <div
                 v-if="event.event && $q.screen.gt.sm"
-                class="description grow flex ellipsis q-pr-md items-center o-00"
+                class="description grow flex ellipsis q-pr-md items-center o-00 q-mt-sm"
                 style="max-width: 100%"
               >
                 {{ event.event.description_t || event.event.description }}
@@ -240,7 +237,6 @@
               </q-btn>
             </div>
           </div>
-
         </div>
         <div class="q-px-md q-pb-sm q-mb-xs" v-if="event && $q.screen.lt.md">
           <div class="grow flex ellipsis items-center" style="max-width: 100%">
