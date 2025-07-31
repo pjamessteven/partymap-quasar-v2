@@ -46,7 +46,7 @@
 
           <div
             class="flex column justify-between grow"
-            style="width: 100%; overflow: hidden"
+            style="overflow: hidden"
           >
             <div class="flex column">
               <div
