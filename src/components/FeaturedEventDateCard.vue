@@ -522,6 +522,7 @@ export default {
       z-index: 1;
       border-radius: 9px;
       overflow: hidden;
+      height: 100%;
 
       &:before {
         content: '';
@@ -555,6 +556,7 @@ export default {
         height: 100%;
         width: auto;
         opacity: 0;
+        display: block;
       }
     }
   }
