@@ -40,14 +40,16 @@
         <div class="ed-card-bg" :style="getBottomBgImgStyle()" />
         <div
           class="ed-card-content q-pa-lg grow"
-          style="width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem;"
+          style="
+            width: 100%;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 1rem;
+          "
         >
           <!-- mouseover.stop is to fix a stupid ios bug relating to q-scroll-area having a mouseover event and causing the user to have to double click on items-->
 
-          <div
-            class="flex column justify-between"
-            style="overflow: hidden;"
-          >
+          <div class="flex column justify-between" style="overflow: hidden">
             <div class="flex column">
               <div
                 class="ed-card-header flex row justify-between items-start no-wrap ellipsis"
@@ -55,7 +57,7 @@
                 <div
                   class="flex row items-baseline no-wrap metropolis bold q-mr-sm ellipsis"
                   :class="{
-                    'text-large q-mb-sm': $q.screen.gt.sm,
+                    'text-large q-mb-md': $q.screen.gt.sm,
                     'q-mb-xs': $q.screen.lt.md,
                   }"
                 >
