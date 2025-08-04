@@ -5,7 +5,7 @@
   >
     <q-list dark bordered separator style="max-width: 318px">
       <router-link
-        v-for="artist in $props.artists"
+        v-for="artist in paginatedArtists"
         :key="artist.id"
         class="artist-head-link"
         style="text-decoration: none; color: inherit"
@@ -28,14 +28,28 @@
     </q-list>
 
     <div
-      v-if="hasNext"
-      class="flex justify-center items-center t3 link-hover q-ml-md"
-      style="width: 128px"
+      class="row items-center justify-between q-mt-sm"
+      style="max-width: 318px"
+      v-if="totalPages > 1 || (currentPage === totalPages && hasNext)"
     >
-      <q-spinner-ios
-        :thickness="2"
-        :color="$q.dark.isActive ? 'white' : 'black'"
-        size="2em"
+      <q-btn
+        dense
+        flat
+        round
+        icon="navigate_before"
+        :disable="currentPage === 1"
+        @click="prevPage"
+      />
+      <div class="text-caption" v-if="artists && artists.length > 0">
+        {{ currentPage }} / {{ totalPages }}
+      </div>
+      <q-btn
+        dense
+        flat
+        round
+        icon="navigate_next"
+        :disable="currentPage === totalPages && !hasNext"
+        @click="nextPage"
       />
     </div>
   </div>
@@ -43,13 +57,14 @@
 
 <script setup lang="ts">
 import { Artist } from 'src/types/autogen_types';
+import { ref, computed, watch } from 'vue';
 
 interface Props {
   hasNext: boolean;
   artists?: Artist[];
   loadMore: () => void;
   size: 'sm' | 'md' | 'lg';
-  perPage: Number;
+  perPage: number;
 }
 const props = withDefaults(defineProps<Props>(), {
   hasNext: () => false,
@@ -57,6 +72,47 @@ const props = withDefaults(defineProps<Props>(), {
   size: () => 'lg',
   perPage: () => 10,
 });
+
+const currentPage = ref(1);
+
+const totalPages = computed(() => {
+  if (!props.artists || props.artists.length === 0) {
+    return 1;
+  }
+  return Math.ceil(props.artists.length / props.perPage);
+});
+
+const paginatedArtists = computed(() => {
+  if (!props.artists) {
+    return [];
+  }
+  const start = (currentPage.value - 1) * props.perPage;
+  const end = start + props.perPage;
+  return props.artists.slice(start, end);
+});
+
+watch(
+  () => props.artists,
+  () => {
+    if (currentPage.value > totalPages.value) {
+      currentPage.value = totalPages.value;
+    }
+  }
+);
+
+function prevPage() {
+  if (currentPage.value > 1) {
+    currentPage.value--;
+  }
+}
+
+function nextPage() {
+  if (currentPage.value < totalPages.value) {
+    currentPage.value++;
+  } else if (props.hasNext) {
+    props.loadMore();
+  }
+}
 </script>
 
 <style lang="scss" scoped>
