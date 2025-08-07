@@ -4,16 +4,7 @@
   </q-tabs>
 </template>
 
-<script>
-export default {
-  props: {},
-  data() {
-    return {};
-  },
-  methods: {},
-  computed: {},
-};
-</script>
+<script setup></script>
 
 <style lang="scss" scoped>
 .body--dark {
