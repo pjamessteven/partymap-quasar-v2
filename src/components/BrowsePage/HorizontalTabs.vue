@@ -45,17 +45,11 @@
   </TypographyTabs>
 </template>
 
-<script>
+<script setup>
+import { ref } from 'vue';
 import TypographyTabs from 'src/components/TypographyTabs.vue';
 
-export default {
-  props: {},
-  data() {
-    return { tab: null };
-  },
-  methods: {},
-  computed: {},
-};
+const tab = ref(null);
 </script>
 
 <style lang="scss" scoped>
