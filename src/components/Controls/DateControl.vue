@@ -541,14 +541,14 @@ export default {
 
       // go to browse or explore page
       if (
-        this.$route.name !== 'Explore' &&
+        this.$route.name !== 'ExplorePage' &&
         this.$route.name !== 'BrowseEventDateList'
       ) {
         this.$router.push({
           name: 'BrowseEventDateList',
           params: { country: 'all' },
         });
-      } else if (this.$route.name === 'Explore') {
+      } else if (this.$route.name === 'ExplorePage') {
         this.sidebarPanel = 'explore';
       }
 

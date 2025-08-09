@@ -22,11 +22,11 @@
       <q-select
         :key="currentLocationCity"
         ref="locationSelect"
-        class="select inter bold"
+        class="select inter bold text-h5"
         :input-style="$q.screen.gt.xs ? 'width: 169px;' : 'width: 250px'"
         input-class="country-select-input"
         behavior="menu"
-        :borderless="$q.screen.gt.sm"
+        :borderless="$q.screen.gt.sm || true"
         :class="{
           'loading-placeholder':
             (!query || query?.length === 0) &&
@@ -36,8 +36,6 @@
             (!query || query?.length === 0) &&
             !currentLocationCity &&
             !userLocationLoading,
-          'text-h5': $q.screen.gt.xs,
-          'text-h4': $q.screen.lt.sm,
         }"
         :model-value="inputValue"
         :use-input="inputValue == null"
@@ -74,7 +72,7 @@
       >
         <template v-slot:prepend v-if="false">
           <router-link
-            :to="{ name: 'Explore' }"
+            :to="{ name: 'ExplorePage' }"
             style="text-decoration: none; color: inherit"
           >
             <q-btn
@@ -202,7 +200,6 @@ export default {
       'currentLocationCity',
       'currentLocationCountry',
       'fineLocation',
-      'currentLocationCity',
       'currentLocationCountry',
       'languagePref',
     ]),
@@ -212,7 +209,7 @@ export default {
       leading: false,
       trailing: true,
     });
-    //this.inputValue = this.currentLocationCity;
+    this.inputValue = this.currentLocationCity;
   },
 };
 </script>

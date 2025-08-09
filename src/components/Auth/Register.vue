@@ -150,7 +150,7 @@ export default {
       }
     },
     hideDialog() {
-      this.$router.push({ name: 'Explore' });
+      this.$router.push({ name: 'ExplorePage' });
     },
     usernameValidation(val) {
       if (this.username_taken) {

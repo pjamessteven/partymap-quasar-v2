@@ -4,6 +4,37 @@
       class="flex column justify-center q-mb-xl"
       :class="$q.screen.gt.sm ? 'q-pb-xl q-mt-md ' : 'q-mt-lg'"
     >
+      <div class="featured-container q-mb-xl">
+        <q-carousel
+          v-model="slide"
+          transition-prev="jump-down"
+          transition-next="jump-up"
+          swipeable
+          animated
+          nav
+          :control-color="$q.dark.isActive ? 'white' : 'black'"
+          infinite
+          :autoplay="true"
+          navigation-position="right"
+          navigation
+          height="300px"
+        >
+          <q-carousel-slide
+            :name="index"
+            style="padding: 0px"
+            class="column no-wrap flex-center"
+            v-for="(event, index) in featuredEvents"
+            :key="index"
+          >
+            <div class="fed-wrapper flex grow">
+              <FeaturedEventDateCard
+                :event="event.next_date"
+                :short-date="true"
+              />
+            </div>
+          </q-carousel-slide>
+        </q-carousel>
+      </div>
       <div class="flex column" v-if="ready">
         <!--
                 <div class="q-mb-lg q-ml-lg">
@@ -43,12 +74,15 @@ import { mapActions, mapState } from 'pinia';
 import { useBrowseStore } from 'src/stores/browse';
 import BrowseTaggedEvents from './BrowseTaggedEvents.vue';
 import InnerLoading from 'src/components/InnerLoading.vue';
+import FeaturedEventDateCard from 'src/components/FeaturedEventDateCard.vue';
+import { useNearbyStore } from 'src/stores/nearby';
 
 export default {
   name: 'FeaturedEvents',
   components: {
     BrowseTaggedEvents,
     InnerLoading,
+    FeaturedEventDateCard,
   },
   props: {
     props: ['scrollPercentage'], // needs to be defined as BrowsePage router-view will parse to all children, and if not handled will cause performance issues
@@ -56,6 +90,7 @@ export default {
   data() {
     return {
       ready: false,
+      slide: 0,
       items: {
         nature: {
           title: this.$t('browse_page.nature'),
@@ -109,6 +144,7 @@ export default {
   watch: {},
   computed: {
     ...mapState(useBrowseStore, ['taggedEvents']),
+    ...mapState(useNearbyStore, ['featuredEvents']),
   },
   created() {},
 };
@@ -121,6 +157,40 @@ export default {
 .body--light {
 }
 
+.featured-container {
+  margin-right: -40px;
+  margin-left: -40px;
+  border-radius: 18px;
+  :deep(.q-carousel) {
+    background: transparent !important;
+  }
+  :deep(.q-panel-parent) {
+    overflow: visible;
+  }
+  :deep(.q-carousel__navigation-inner) {
+    margin-top: -7px;
+    .q-carousel__navigation-icon--inactive {
+      opacity: 0.2;
+    }
+    .q-btn .q-icon {
+      font-size: 1em;
+    }
+  }
+  .fed-wrapper {
+    padding: 0 64px;
+    width: 100%;
+  }
+}
+
+@media only screen and (max-width: 1023px) {
+  .featured-container {
+    display: none;
+    margin-right: 0px;
+    margin-left: 0px;
+    border-radius: 18px;
+    width: 100%;
+  }
+}
 @media only screen and (min-width: 600px) {
 }
 @media only screen and (max-width: 599px) {

@@ -266,12 +266,12 @@ export default {
               toRaw(this.eventDateHoverLayer).remove();
             }
             // this.eventDateHoverLayer.clearLayers()
-          } else if (from.name === 'Explore') {
+          } else if (from.name === 'ExplorePage') {
             this.exploreMapView = {
               latlng: this.map.getCenter(),
               zoom: this.map.getZoom(),
             };
-          } else if (to.name === 'Explore') {
+          } else if (to.name === 'ExplorePage') {
             if (!to.query.view) {
               // gone to nearby page
               this.fitBoundsForNearbyPage(this.currentLocation);
@@ -364,7 +364,7 @@ export default {
     },
     mapMoving: function (newv) {
       this.$nextTick(() => {
-        if (newv === false && this.$route.name === 'Explore') {
+        if (newv === false && this.$route.name === 'ExplorePage') {
           this.blockUpdates = false;
         }
       });
@@ -373,7 +373,7 @@ export default {
       this.initTileLayers();
     },
     points: function () {
-      if (this.$route.name === 'Explore') {
+      if (this.$route.name === 'ExplorePage') {
         this.initMarkers();
       }
     },
@@ -418,7 +418,7 @@ export default {
       if (this.routerHistory.length > 0) {
         this.$router.go(-1);
       } else {
-        this.$router.push({ name: 'Explore' });
+        this.$router.push({ name: 'ExplorePage' });
       }
     },
     handleWheel(event) {
@@ -656,7 +656,7 @@ export default {
 
       toRaw(this.map).on('mouseup', () => {
         setTimeout(() => {
-          if (this.$route.name === 'Explore') {
+          if (this.$route.name === 'ExplorePage') {
             // switch to explore view
             if (
               this.sidebarPanel !== 'explore' &&
@@ -680,7 +680,7 @@ export default {
         if (!this.blockUpdates) {
           // ipad/tablet view doesnt respect mousedown so we also do on move end
           /*
-          if (this.$route.name === 'Explore' && this.$q.platform.is.ipad) {
+          if (this.$route.name === 'ExplorePage' && this.$q.platform.is.ipad) {
             // switch to explore view
 
             if (
@@ -944,7 +944,7 @@ export default {
     },
   },
   mounted() {
-    if (this.$route.name === 'Explore') {
+    if (this.$route.name === 'ExplorePage') {
       // don't load points if page load starts with eventpage
       this.clearMarkersAndLoadPoints();
     }

@@ -292,7 +292,7 @@ export default {
     high_profile_artists: 'Artyści o wysokim profilu:',
     top_tags_in_area: 'Najlepsze tagi w okolicy',
     popular_tags: 'Popularne tagi:',
-    hot_tags_around_world: 'Gorące tagi na całym świecie:',
+    top_tags_worldwide: 'Gorące tagi na całym świecie:',
     events_within: 'Wydarzenia w promieniu',
     all_upcoming_events: 'Wszystkie nadchodzące wydarzenia',
     no_artists_in_area: 'W tej okolicy nie ma artystów do wyświetlenia.',

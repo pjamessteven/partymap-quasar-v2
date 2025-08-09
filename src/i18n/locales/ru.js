@@ -286,7 +286,7 @@ export default {
     high_profile_artists: 'Артисты высокого уровня:',
     top_tags_in_area: 'Топ теги',
     popular_tags: 'Популярные теги:',
-    hot_tags_around_world: 'Горячие теги по всему миру:',
+    top_tags_worldwide: 'Горячие теги по всему миру:',
     events_within: 'Мероприятия в радиусе',
     all_upcoming_events: 'Мероприятия по всему миру',
     no_artists_in_area: 'В этом районе нет артистов для отображения.',

@@ -74,16 +74,6 @@ export default {
     },
   },
   watch: {
-    screen: {
-      handler: function (screen) {
-        if (screen.gt.md) {
-          //this.compactView = false;
-        } else {
-          //this.compactView = true;
-        }
-      },
-      deep: true,
-    },
     currentLanguage(newLang) {
       document.documentElement.lang = newLang;
     },
@@ -95,7 +85,7 @@ export default {
   },
   mounted() {
     document.documentElement.lang = this.currentLanguage;
-    setTimeout(this.loadTagOptions(), 5000);
+    //setTimeout(this.loadTagOptions(), 5000);
     this.setDarkMode(this.darkModePref); // restore user dark mode pref
     // dark mode setting
     this.$q.dark.set(

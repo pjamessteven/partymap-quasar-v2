@@ -83,7 +83,7 @@ export default {
         await this.resetPassword(
           this.$route.params.token,
           this.password,
-          this.password_confirm
+          this.password_confirm,
         );
         progressDialog.hide();
         this.$q
@@ -94,14 +94,14 @@ export default {
             cancel: false,
           })
           .onDismiss(() => {
-            this.$router.push({ name: 'Explore' });
+            this.$router.push({ name: 'ExplorePage' });
           });
       } catch {
         progressDialog.hide();
       }
     },
     hideDialog() {
-      this.$router.push({ name: 'Explore' });
+      this.$router.push({ name: 'ExplorePage' });
     },
   },
 

@@ -80,10 +80,10 @@
                   }"
                 >
                   <span class="ellipsis text-h5 metropolis bolder"
-                    >{{ $t('nearby_view.featured_event') }}:&nbsp;{{
-                      event?.name || name
-                    }}</span
-                  >
+                    >{{ $t('nearby_view.featured_event') }}:&nbsp;</span
+                  ><span class="ellipsis text-h5 metropolis bolder">{{
+                    event?.name || name
+                  }}</span>
                   <q-icon
                     class="q-ml-sm o-080"
                     name="mdi-check-decagram"
@@ -105,11 +105,12 @@
               </div>
 
               <div
-                class="flex column justify-center card-bottom-text o-070 q-mb-sm q-pr-md"
+                class="flex column justify-center o-070 q-mb-xs q-pr-md"
                 style="font-weight: 400; width: 100%"
                 v-if="event"
               >
-                <div class="flex column ellipsis" style="width: 100%">
+                <div class="flex row no-wrap ellipsis" style="width: 100%">
+                  <!--
                   <span>
                     <q-icon name="las la-clock" class="q-mr-sm" />
 
@@ -146,9 +147,26 @@
                       }}</span>
                     </span>
                   </span>
+                  -->
+                  <div class="ellipsis q-mr-md flex items-center">
+                    <q-icon
+                      name="las la-map-marker"
+                      size="1rem"
+                      class="q-mr-sm"
+                    />
+                    <span>{{ event.location.locality }}</span>
+
+                    <span v-if="event.distance != null" class="o-050 ellipsis"
+                      >&nbsp;({{
+                        Intl.NumberFormat().format(
+                          parseInt(Number(event.distance) / 1000),
+                        )
+                      }}{{ $t('event.km') }})</span
+                    >
+                  </div>
                   <div
-                    class="flex row items-center no-wrap ellipsis"
-                    style="width: 100%; text-transform: capitalize"
+                    class="ellipsis q-mr-md flex items-center"
+                    style="text-transform: capitalize"
                   >
                     <q-icon name="las la-calendar" class="q-mr-sm" />
                     <div class="flex row no-wrap ellipsis">
@@ -162,21 +180,6 @@
                         >
                       </span>
                     </div>
-                  </div>
-                  <div style="width: 100%" class="ellipsis">
-                    <span class="ellipsis">
-                      <q-icon name="las la-map-marker" class="q-mr-sm" />{{
-                        event.location.locality
-                      }}
-                    </span>
-
-                    <span v-if="event.distance != null" class="o-050 ellipsis"
-                      >&nbsp;({{
-                        Intl.NumberFormat().format(
-                          parseInt(Number(event.distance) / 1000),
-                        )
-                      }}{{ $t('event.km') }})</span
-                    >
                   </div>
                 </div>
               </div>
@@ -215,7 +218,7 @@
                 @click.stop="showAddEventDialog()"
                 class="nav-button flex items-center justify-center q-mr-sm q-px-md q-py-xs"
               >
-                <span>Read More</span>
+                <span>Event Page</span>
                 <q-icon
                   name="mdi-chevron-right"
                   size="1.2rem"
@@ -254,14 +257,13 @@ import Tag from 'src/components/Tag.vue';
 import { mapWritableState } from 'pinia';
 import { useMapStore } from 'src/stores/map';
 import CustomQScroll from 'components/CustomQScroll.vue';
-import { motion } from 'motion-v';
+
 //import ColorThief from 'colorthief/dist/color-thief.mjs';
 
 export default {
   components: {
     Tag,
     CustomQScroll,
-    // motion removed from here
   },
   props: {
     event: Object,
@@ -277,17 +279,7 @@ export default {
     onLoadedThumb() {
       this.loadedImage = true;
     },
-    mouseEnter() {
-      if (this.$q.screen.gt.xs && !this.isPopup)
-        this.eventDateHoverMarker = {
-          lat: this.event.location.lat,
-          lng: this.event.location.lng,
-          name: this.event.name,
-        };
-    },
-    mouseLeave() {
-      this.eventDateHoverMarker = null;
-    },
+
     getBottomBgImgStyle() {
       if (this.$q.dark.isActive) {
         return `background-image:  url("${this.imgThumbXsUrl}");
@@ -327,20 +319,20 @@ export default {
     this.localDayOfMonth = localDayOfMonth;
     this.localDay = common.localDay;
   },
-  setup() {
-    // Expose motion to the template context
-    return {
-      motion,
-    };
-  },
 };
 </script>
 
 <style lang="scss" scoped>
 .body--dark {
+  .nav-button {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    background: $b-1;
+    color: $t-1;
+  }
   .ed-card {
     // outline: 1px solid black;
-    border-top: 1px solid rgba(64, 64, 64);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
     background: linear-gradient($bi-2, $bi-3);
 
     .ed-card-bg {
@@ -412,7 +404,7 @@ export default {
   direction: ltr;
   display: flex;
   flex-direction: column;
-  cursor: pointer;
+  //  cursor: pointer;
   transition: all 0.2s ease;
   overflow: hidden;
   position: relative;
@@ -432,7 +424,7 @@ export default {
     height: 100%;
     background: rgba(255, 255, 255, 0.05);
     z-index: 10;
-    opacity: 0;
+    opacity: 1;
     transition: opacity 0.3s;
     pointer-events: none;
     border-radius: 9px;
@@ -442,7 +434,7 @@ export default {
   &:hover {
     //transform: scale(1.01) translateY(0px);
     &:before {
-      opacity: 1;
+      //  opacity: 1;
     }
   }
 
@@ -466,14 +458,14 @@ export default {
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
-    max-height: 60px; // height of 3 lines of text
+    // max-height: 60px; // height of 3 lines of text
 
-    @supports (-webkit-line-clamp: 3) {
+    @supports (-webkit-line-clamp: 5) {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: initial;
       display: -webkit-box;
-      -webkit-line-clamp: 3;
+      -webkit-line-clamp: 5;
       -webkit-box-orient: vertical;
     }
   }

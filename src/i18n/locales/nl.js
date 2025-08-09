@@ -286,7 +286,7 @@ export default {
     high_profile_artists: 'Hoge profielartiesten:',
     top_tags_in_area: 'Top tags',
     popular_tags: 'Populaire tags:',
-    hot_tags_around_world: 'Hete tags over de hele wereld:',
+    top_tags_worldwide: 'Hete tags over de hele wereld:',
     events_within: 'Evenementen binnen',
     all_upcoming_events: 'Evenementen over de hele wereld',
     no_artists_in_area:

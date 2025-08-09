@@ -1,8 +1,21 @@
 <template>
   <div class="main-layout">
     <q-no-ssr>
-      <MainMap :key="currentMapStyleUrl" v-if="isMainMapLoaded" />
+      <MainMap
+        :key="currentMapStyleUrl"
+        v-if="
+          (isMainMapLoaded &&
+            ($route.name === 'ExplorePage' || $route.name === 'EventPage')) ||
+          $q.screen.lt.sm
+        "
+      />
     </q-no-ssr>
+    <div
+      class="mobile-location-overlay"
+      v-if="$route.name === 'BrowseHome' && $q.screen.lt.sm"
+    >
+      <LocationIndicator v-if="false" />
+    </div>
     <div
       class="overlay"
       :class="overlayOpacityTransition ? 'overlay-transition' : ''"
@@ -17,12 +30,15 @@
       <DesktopSearchComponent
         class="controls-component"
         v-if="$route.meta.showControls"
-        :overlayingMap="!showPanelBackground && $route.name === 'Explore'"
+        :overlayingMap="
+          (!showPanelBackground && $q.screen.lt.sm) ||
+          ($q.screen.gt.xs && route.name === 'ExplorePage')
+        "
         :class="{
-          'explore-view': $route.name === 'Explore',
+          'explore-view': $route.name === 'ExplorePage',
         }"
       />
-
+      <!--
       <div
         class="sidebar-component-wrapper"
         :style="$q.screen.lt.md && computedSidebarOpacity"
@@ -46,25 +62,25 @@
           appear
           :enter-active-class="'animated slideInLeft'"
           :leave-active-class="'animated slideOutLeft'"
-          v-if="$q.screen.gt.sm && $route.name === 'Explore'"
+          v-if="$q.screen.gt.sm && $route.name === 'ExplorePage'"
         >
           <SideBar
             class="sidebar-component"
             v-show="
-              $route.name === 'Explore' ||
+              $route.name === 'ExplorePage' ||
               ($q.screen.gt.lg && desktopSidebarShowing)
             "
           />
         </Transition>
         <div
           v-show="
-            $q.screen.lt.sm || ($q.screen.gt.xs && $route.name == 'Explore')
+            $q.screen.lt.sm || ($q.screen.gt.xs && $route.name == 'ExplorePage')
           "
           class="sidebar-overlay"
           :style="computedSidebarOverlayStyle"
         />
       </div>
-
+-->
       <!-- There's two router views beca   we want different transitions for different pages
   and we're lazy... -->
 
@@ -93,35 +109,97 @@
           <component :is="Component" />
         </Transition>
       </router-view>
+
       <router-view
+        v-if="$q.screen.gt.xs"
         key="2"
-        v-slot="{ Component }"
+        v-slot="{ Component, route }"
         class="main-layout-router"
         v-bind:class="{
           'mobile-map-view-router': $q.screen.lt.sm,
         }"
       >
-        <keep-alive
-          :include="[
-            'BrowsePage',
-            'FeaturedEvents',
-            'BrowseEventDateList',
-            'CountryRegionList',
-            'UserPage',
-          ]"
+        <transition
+          :enter-active-class="
+            route.name === 'ExplorePage'
+              ? $q.screen.gt.xs
+                ? 'animated slideInLeft'
+                : 'animated slideInBottom'
+              : undefined
+          "
+          :leave-from-class="
+            route.name === 'ExplorePage'
+              ? $q.screen.gt.xs
+                ? 'animated slideOutLeft'
+                : 'animated slideOutBottom'
+              : undefined
+          "
+          :mode="route.name === 'ExplorePage' ? 'out-in' : undefined"
         >
-          <component :is="Component" />
-        </keep-alive>
+          <keep-alive
+            :max="1"
+            :include="[
+              'BrowsePage',
+              'FeaturedEvents',
+              'BrowseEventDateList',
+              'CountryRegionList',
+              'UserPage',
+              'ExplorePage',
+            ]"
+          >
+            <component :is="Component" />
+          </keep-alive>
+        </transition>
       </router-view>
+      <MobileSwipePanel v-if="$q.screen.lt.sm">
+        <router-view
+          key="2"
+          v-slot="{ Component, route }"
+          class="mobile-panel-router"
+        >
+          <transition
+            :enter-active-class="
+              route.name === 'ExplorePage'
+                ? $q.screen.gt.xs
+                  ? 'animated slideInLeft'
+                  : 'animated slideInBottom'
+                : undefined
+            "
+            :leave-from-class="
+              route.name === 'ExplorePage'
+                ? $q.screen.gt.xs
+                  ? 'animated slideOutLeft'
+                  : 'animated slideOutBottom'
+                : undefined
+            "
+            :mode="route.name === 'ExplorePage' ? 'out-in' : undefined"
+          >
+            <keep-alive
+              :max="1"
+              :include="[
+                'BrowsePage',
+                'FeaturedEvents',
+                'BrowseEventDateList',
+                'CountryRegionList',
+                'UserPage',
+                'ExplorePage',
+              ]"
+            >
+              <component :is="Component" />
+            </keep-alive>
+          </transition>
+        </router-view>
+      </MobileSwipePanel>
       <NavigationBar
         class="nav-bar mobile"
         v-if="$q.screen.lt.sm"
         :style="
           (sidebarOpacity && $route.name === 'EventPage') ||
-          $route.name === 'Explore' ||
+          $route.name === 'ExplorePage' ||
           $route.name === 'UserPage' ||
           $route.name === 'ActivityPage' ||
           $route.name === 'BrowsePage' ||
+          $route.name === 'BrowseHome' ||
           $route.name === 'FeaturedEvents' ||
           $route.name === 'BrowseEventDateList' ||
           $route.name === 'CountryRegionList'
@@ -143,17 +221,19 @@ import {
   nextTick,
 } from 'vue';
 import { useRoute, onBeforeRouteUpdate } from 'vue-router';
-import { useQuasar } from 'quasar';
+import { Screen, useQuasar } from 'quasar';
 import { storeToRefs } from 'pinia';
 import SideBar from 'components/SideBar/SideBar.vue';
 import MenuBar from 'components/MenuBar/MenuBar.vue';
 import NavigationBar from 'src/components/NavigationBar.vue';
-import MobileSideBar from 'src/components/SideBar/MobileSideBar.vue';
+
 import DesktopSearchComponent from '../components/Controls/DesktopSearchComponent.vue';
+import LocationIndicator from '../components/LocationIndicator.vue';
 import { useMapStore } from 'src/stores/map';
 import { useMainStore } from 'src/stores/main';
 import { useEventStore } from 'src/stores/event';
 import { i18n } from 'src/boot/i18n.ts';
+import MobileSwipePanel from 'src/components/MobileSwipePanel.vue';
 
 const MainMap = defineAsyncComponent(
   () => import('/src/components/MainMap/MainMap.vue'),
@@ -193,18 +273,18 @@ function clickOverlay() {
 }
 
 onBeforeRouteUpdate((to, from, next) => {
-  if (to.name === 'EventPage' || to.name === 'Explore') {
+  if (to.name === 'EventPage' || to.name === 'ExplorePage') {
     isMainMapLoaded.value = true;
   }
 
   if (
-    (from.name === 'Explore' && to.name !== 'Explore') ||
+    (from.name === 'ExplorePage' && to.name !== 'ExplorePage') ||
     (from.name === 'BrowseEventDateList' && to.name !== 'BrowseEventDateList')
   ) {
     blockUpdates.value = true;
     // blockUpdates is re-enabled in Map.vue at map.
   }
-  if (to.name === 'Explore') {
+  if (to.name === 'ExplorePage') {
     sidebarOpacity.value = 1;
     setTimeout(() => {
       overlayOpacityTransition.value = true;
@@ -214,7 +294,7 @@ onBeforeRouteUpdate((to, from, next) => {
   if (to.name === 'EventPage') {
     sidebarOpacity.value = 0;
     overlayOpacityTransition.value = false;
-    if (from.name === 'Explore') {
+    if (from.name === 'ExplorePage') {
       // dont transition to eventpage from explore/artist pages on desktop
       eventPageTransition.value = true;
     } else {
@@ -226,7 +306,7 @@ onBeforeRouteUpdate((to, from, next) => {
     // focusMarker is set null here so we can transition out the event page in EventPage.vue onBeforeRouteLeave
     // before the map starts to move
     focusMarker.value = null;
-    if (to.name === 'Explore') {
+    if (to.name === 'ExplorePage') {
       // dont transition to eventpage from explore/artist pages on desktop
       eventPageTransition.value = true;
     } else {
@@ -244,10 +324,22 @@ onBeforeMount(() => {
   setLocale(i18n.global.locale.value);
 });
 
+defineOptions({
+  preFetch: async ({ store, currentRoute, ssrContext }) => {
+    if (process.env.SERVER) {
+      const mainStore = useMainStore(store);
+      // set date locale (best locale is chosen in i18n.ts boot file)
+      mainStore.setLocale(i18n.global.locale.value);
+    }
+    return;
+  },
+});
+
 onMounted(() => {
-  if (route.name === 'EventPage' || route.name === 'Explore') {
+  if (route.name === 'EventPage' || route.name === 'ExplorePage') {
     isMainMapLoaded.value = true;
   }
+  mainStore.loadIpInfo();
 });
 
 const computedSidebarOpacity = computed(() => {
@@ -278,8 +370,15 @@ const computedOverlayStyle = computed(() => {
       }
     }
   } else {
+    if ($q.screen.lt.sm) {
+      if (mainStore.showPanelBackground && route.name !== 'EventPage') {
+        return 'opacity: 1; pointer-events: all';
+      } else {
+        return 'opacity:0';
+      }
+    }
     if (
-      route.name !== 'Explore' &&
+      route.name !== 'ExplorePage' &&
       route.meta.mapOverlay === false &&
       $q.screen.gt.xs
     )
@@ -290,6 +389,7 @@ const computedOverlayStyle = computed(() => {
 </script>
 <script lang="ts">
 import { i18n, setI18nLanguage, loadLocaleMessages } from 'src/boot/i18n.ts';
+import { gt } from 'lodash';
 export default {
   async beforeRouteEnter(to, from, next) {
     const routeLocale = to.params.lang;
@@ -307,10 +407,12 @@ export default {
     }
     if (userLangPref) {
       next((vm: any) => {
+        /*
         vm.$router.replace({
           ...to,
           params: { ...to.params, lang: userLangPref },
         });
+        */
       });
     } else {
       next();
@@ -500,6 +602,17 @@ export default {
       transition: opacity 4s;
     }
   }
+  .mobile-location-overlay {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    padding-top: calc(128px + var(--safe-area-inset-top));
+    background: linear-gradient(
+      rgba(0, 0, 0, 0),
+      rgba(0, 0, 0, 0.2) calc(148px + var(--safe-area-inset-top)),
+      rgba(0, 0, 0, 1)
+    );
+  }
 }
 
 @media only screen and (min-width: 600px) {
@@ -547,6 +660,14 @@ export default {
   }
 
   .main-layout {
+    .mobile-panel-router {
+      position: absolute;
+      height: 100%;
+      width: 100%;
+      z-index: 106;
+      top: 0px;
+      pointer-events: all;
+    }
     .main-layout-router {
       padding-top: calc(62px + var(--safe-area-inset-top));
       // ios specific top padding
@@ -582,14 +703,14 @@ export default {
         }
         // android
         @supports ((top: var(--safe-area-inset-top))) {
-          top: calc(48px + var(--safe-area-inset-top));
+          top: calc(44px + var(--safe-area-inset-top));
         }
         // ios specific padding
         @supports (
           (top: var(--safe-area-inset-top)) and (font: -apple-system-body) and
             (-webkit-appearance: none)
         ) {
-          top: calc(48px + var(--safe-area-inset-top));
+          top: calc(44px + var(--safe-area-inset-top));
         }
       }
       .sidebar-component-wrapper {

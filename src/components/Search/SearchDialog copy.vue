@@ -140,13 +140,13 @@
             </div>
 
             <div
-              v-if="$q.screen.lt.sm && $route.name === 'Explore'"
+              v-if="$q.screen.lt.sm && $route.name === 'ExplorePage'"
               class="q-px-md search-header metropolis text-h5 bolder q-mt-lg q-mb-md"
             >
               {{ $t('top_controls.top_tags_in_area') }}
             </div>
             <div
-              v-if="$q.screen.lt.sm && $route.name === 'Explore'"
+              v-if="$q.screen.lt.sm && $route.name === 'ExplorePage'"
               @click.stop
               class="flex column search-component q-px-md"
               style="width: 100%"

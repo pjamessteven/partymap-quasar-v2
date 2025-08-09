@@ -53,8 +53,10 @@ export default {
     ACCOUNT_PENIDNG: 'Account has not been activated. Check your email!',
     ACCOUNT_LOCKED:
       "Too many login attempts! Account locked. Use the 'forgot password' option.",
-    no_location:
-      'Check that partymap.com has permission to access your location.',
+    no_location_permission: `Couldn't get location: Permission Denied`,
+    no_location: `Your precise location could not be determined.`,
+    no_location_general: `Couldn't get your location`,
+
     ip_location:
       "Can't get your location! \n\n Using IP address location instead...",
     network_error: 'Network error! Check your connection...',
@@ -287,12 +289,13 @@ export default {
     rough_location:
       'Using rough location from your IP address. Click to improve your location.',
     improve_location: 'Improve location',
-    top_artists_in_area: 'Top artists',
+    top_artists_in_area: 'Top artists nearby',
     top_artists_worldwide: 'Top artists worldwide',
-    high_profile_artists: 'High profile artists:',
-    top_tags_in_area: 'Top tags',
-    popular_tags: 'Popular tags:',
-    hot_tags_around_world: 'Hot tags around the world:',
+    high_profile_artists: 'High profile artists',
+    top_tags_in_area: 'Top tags nearby',
+    popular_tags: 'Popular tags',
+    top_tags_worldwide: 'Top tags worldwide',
+    top_tags_nearby: 'Top tags nearby',
     events_within: 'Events within',
     all_upcoming_events: 'Events around the world',
     no_artists_in_area: 'There are no artists to show in this area.',
@@ -301,6 +304,7 @@ export default {
     tagline: 'THE GLOBAL DIRECTORY OF FESTIVALS AND EVENTS',
     explore_map: 'EXPLORE THE MAP',
     explore: 'EXPLORE',
+    featured_event: 'Featured',
     your_events: 'Your events:',
     view_all: 'View all',
     waiting_for_location: 'Waiting for location',
@@ -308,6 +312,10 @@ export default {
     upcoming_in: 'Upcoming in',
     this_area: 'this area',
     in_this_area: 'In this area',
+    worldwide: 'Worldwide',
+    near_your_location: 'Near your location',
+    of: 'of', // context: within 200km *of* Wellington area
+    upcoming_events_within: 'Upcoming Events within', // Upcoming events within 22km
   },
   explore_view: {
     finding_whats_good: "Finding what's good...",
@@ -336,12 +344,15 @@ export default {
       'Festivals that emphasize their effort to reduce their environmental footprint',
     healing: 'Healing',
     healing_desc: 'Renew and transform...',
-    all_events: 'All events',
+    all_events: 'Worldwide',
     all_events_world: 'All events around the world',
     all_worldwide: 'All events and festivals worldwide',
     all_regions: 'All regions',
     upcoming_events: 'upcoming events',
-    featured_events: 'Featured',
+    featured_events: 'Featured Events',
+    nearby: 'Nearby',
+    upcoming_near_you: 'Upcoming Near You',
+    top_tags: 'Top Categories',
     by_country: 'By Country',
     the_ultimate_calendar: 'The ultimate festival and party calendar for ', // for 2025
   },

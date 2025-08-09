@@ -143,7 +143,7 @@ const initTileLayers = () => {
 };
 
 onMounted(() => {
-  if (this.$route.name === 'Explore') {
+  if (this.$route.name === 'ExplorePage') {
     // don't load points if page load starts with eventpage
     this.clearMarkersAndLoadPoints();
   }

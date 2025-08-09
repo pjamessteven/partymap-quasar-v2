@@ -2,25 +2,11 @@
   <div class="featured-events">
     <div
       class="flex column justify-center q-mb-xl"
-      :class="$q.screen.gt.sm ? 'q-pb-xl q-mt-md ' : 'q-mt-lg'"
+      :class="$q.screen.gt.sm ? 'q-pb-xl q-mt-md ' : ''"
     >
-      <div class="flex column" v-if="ready">
+      <div class="flex column" v-if="ready || true">
+        <BrowseNearby :scrollPercentage="scrollPercentage" />
         <!--
-                <div class="q-mb-lg q-ml-lg">
-                  <span class="text-h5 bolder inter">
-                    {{ $t('browse_page.featured_events') }}
-                  </span>
-                  <p />
-                  <span>Feature your event on PartyMap</span>
-                </div>
--->
-        <!--
-        <q-intersection
-          v-for="(tag, index) in Object.keys(taggedEvents)"
-          :key="index"
-          :style="$q.screen.gt.xs ? 'height: 400px' : 'height: 372px'"
-        >
-        -->
         <BrowseTaggedEvents
           v-for="(tag, index) in Object.keys(taggedEvents)"
           :key="index"
@@ -31,6 +17,7 @@
           :hasNext="taggedEvents?.[tag]?.eventDatesHasNext"
           :tag="tag"
         />
+        -->
       </div>
       <InnerLoading :solid="false" v-else />
     </div>
@@ -44,7 +31,10 @@ import { useI18n } from 'vue-i18n';
 import { useBrowseStore } from 'src/stores/browse';
 import BrowseTaggedEvents from './BrowseTaggedEvents.vue';
 import InnerLoading from 'src/components/InnerLoading.vue';
-
+import { items } from 'src/stores/browse';
+import BrowseNearby from './BrowseNearby.vue';
+import { useMainStore } from 'src/stores/main';
+import { useNearbyStore } from 'src/stores/nearby';
 defineProps<{
   scrollPercentage?: number;
 }>();
@@ -57,51 +47,28 @@ const { loadEventDates } = browseStore;
 
 const ready = ref(false);
 
-const items = {
-  nature: {
-    title: t('browse_page.nature'),
-    tagline: t('browse_page.nature_desc'),
-    description: '',
+defineOptions({
+  preFetch: async ({ store, currentRoute, ssrContext }) => {
+    if (process.env.SERVER) {
+      // fetch rough user location
+      const req = ssrContext.req;
+      const clientIp =
+        req.headers['x-forwarded-for']?.split(',')[0] ||
+        req.socket?.remoteAddress ||
+        req.connection.remoteAddress;
+      const mainStore = useMainStore(store);
+      const nearbyStore = useNearbyStore(store);
+      await mainStore.loadIpInfo(clientIp);
+      await nearbyStore.loadEverything();
+      // return browseStore.loadEventDates();
+    }
+    return;
   },
-  burn: {
-    title: t('browse_page.burn'),
-    tagline: t('browse_page.burn_desc'),
-    description: '',
-  },
-  beach: {
-    title: t('browse_page.beach'),
-    tagline: t('browse_page.beach_desc'),
-    description: '',
-  },
-  psychedelic: {
-    title: t('browse_page.psychedelic'),
-    tagline: t('browse_page.psychedelic_desc'),
-    description: '',
-  },
-  sustainability: {
-    title: t('browse_page.sustainability'),
-    tagline: t('browse_page.sustainability_desc'),
-    description: '',
-  },
-  healing: {
-    title: t('browse_page.healing'),
-    tagline: t('browse_page.healing_desc'),
-    description: '',
-    tag: '',
-  },
-};
+});
 
 onMounted(async () => {
-  for (const tag of Object.keys(items)) {
-    if (!Object.keys(taggedEvents.value).includes(tag)) {
-      try {
-        await loadEventDates(tag);
-        ready.value = true;
-      } catch (e) {
-        console.log(e);
-      }
-    }
-  }
+  // if (Object.keys(taggedEvents.value).length === 0) await loadEventDates();
+
   ready.value = true;
 });
 </script>

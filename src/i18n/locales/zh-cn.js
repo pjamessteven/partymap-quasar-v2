@@ -270,7 +270,7 @@ export default {
     high_profile_artists: '高知名度艺术家：',
     top_tags_in_area: '该区域的顶级标签',
     popular_tags: '流行标签：',
-    hot_tags_around_world: '全球热门标签：',
+    top_tags_worldwide: '全球热门标签：',
     events_within: '此范围内的事件',
     all_upcoming_events: '全球即将举行的事件',
     no_artists_in_area: '此区域没有艺术家展示。',

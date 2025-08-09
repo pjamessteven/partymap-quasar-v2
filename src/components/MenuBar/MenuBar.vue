@@ -50,7 +50,7 @@
         :class="{ 'menubar-item-inverted': iconColor === 'black' }"
         v-if="
           previousRouteName &&
-          this.$route.name !== 'Explore' &&
+          this.$route.name !== 'ExplorePage' &&
           !swipingDownMenuPageMobile &&
           $q.screen.lt.xl
         "
@@ -127,7 +127,7 @@ export default {
     },
     getPreviousRouteName(previousRoute) {
       if (
-        this.$route.name === 'Explore' ||
+        this.$route.name === 'ExplorePage' ||
         this.$route.name === 'BrowsePage' ||
         this.$route.name === 'ActivityPage' ||
         this.$route.name === 'UserPage' ||
@@ -135,7 +135,7 @@ export default {
       ) {
         return null;
       }
-      if (previousRoute.name === 'Explore') {
+      if (previousRoute.name === 'ExplorePage') {
         if (this.sidebarPanel === 'explore' || this.sidebarPanel === 'search') {
           return this.$q.screen.lt.sm ? 'Back' : 'Back to results';
         } else if (this.sidebarPanel === 'nearby') {
@@ -194,7 +194,7 @@ export default {
       return (
         this.$route.name === 'EventPage' ||
         this.$route.name === 'ArtistPage' ||
-        this.$route.name === 'Explore' ||
+        this.$route.name === 'ExplorePage' ||
         (this.$route.meta.fullscreenLayout === true && this.$q.screen.gt.xs)
       );
     },
@@ -217,13 +217,13 @@ export default {
         } else {
           return `opacity: ${opacity}; background: black!important;`;
         }
-      } else if (
+      } /* else if (
         !this.$route.meta.mapOverlay ||
-        (this.$q.screen.lt.sm && this.$route.name !== 'Explore')
+        (this.$q.screen.lt.sm && this.$route.name !== 'ExplorePage')
       ) {
         return 'opacity: 1;  border: none!important';
       } /*else if (
-        this.$route.name === 'Explore' &&
+        this.$route.name === 'ExplorePage' &&
         this.$q.screen.gt.xs &&
         this.showPanel
       ) {
@@ -239,7 +239,7 @@ export default {
     iconLeftColor() {
       if (this.$q.screen.gt.sm) {
         if (
-          (!this.$q.dark.isActive && this.$route.name === 'Explore') ||
+          (!this.$q.dark.isActive && this.$route.name === 'ExplorePage') ||
           (this.$q.screen.gt.lg &&
             this.$route.name === 'EventPage' &&
             this.desktopSidebarShowing &&
@@ -257,7 +257,8 @@ export default {
         this.$q.dark.isActive ||
         this.$route.name === 'EventPage' ||
         this.$route.name === 'ArtistPage' ||
-        this.$route.name === 'Explore' ||
+        this.$route.name === 'ExplorePage' ||
+        (this.$q.screen.lt.sm && !this.showPanelBackground) ||
         (this.$route.meta.mapOverlay === true && this.$q.screen.gt.xs)
       ) {
         return 'white';
@@ -267,11 +268,11 @@ export default {
     },
     overlayingContent() {
       return (
-        ((this.$route.name === 'EventPage' ||
-          this.$route.name === 'ArtistPage') &&
-          ((this.$q.screen.gt.xs && this.menubarOpacity === 0) ||
-            this.$q.screen.lt.sm)) ||
-        (this.$route.name === 'Explore' && !this.showPanelBackground) ||
+        (this.$q.screen.gt.xs &&
+          this.menubarOpacity === 0 &&
+          (this.$route.name === 'EventPage' ||
+            this.$route.name === 'ArtistPage')) ||
+        (this.$q.screen.lt.sm && !this.showPanelBackground) ||
         (this.swipingDownMenuPageMobile && !this.showPanelBackground)
       );
     },

@@ -112,11 +112,18 @@
 </template>
 
 <script setup lang="ts">
-import ExploreView from './ExploreView/ExploreView.vue';
-import NearbyView from './NearbyView/NearbyView.vue';
+import { defineAsyncComponent } from 'vue';
+
+const ExploreView = defineAsyncComponent(
+  () => import('./ExploreView/ExploreView.vue'),
+);
+
+const NearbyView = defineAsyncComponent(
+  () => import('./NearbyView/NearbyView.vue'),
+);
+
 import { useMainStore } from 'src/stores/main';
 import { useQueryStore } from 'src/stores/query';
-import AddEventDialog from 'components/dialogs/AddEventDialog.vue';
 
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -134,24 +141,6 @@ const sidebar = ref();
 const mainStore = useMainStore();
 const authStore = useAuthStore();
 const queryStore = useQueryStore();
-
-const showAddEventDialog = () => {
-  Dialog.create({
-    component: AddEventDialog,
-  }).onOk((data) => {
-    if (!authStore.currentUser && data.host) {
-      router.push({ name: 'Login' });
-    } else if (data.host) {
-      router.push({
-        name: 'AddEventHost',
-      });
-    } else {
-      router.push({
-        name: 'AddEventPublic',
-      });
-    }
-  });
-};
 </script>
 
 <style lang="scss" scoped>

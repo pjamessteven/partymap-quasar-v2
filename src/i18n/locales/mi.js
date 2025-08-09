@@ -239,7 +239,7 @@ export default {
     high_profile_artists: 'Ngā kaitoi runga:',
     top_tags_in_area: 'Ngā tūtohu runga',
     popular_tags: 'Ngā tūtohu rongonui:',
-    hot_tags_around_world: 'Ngā tūtohu wera huri noa i te ao:',
+    top_tags_worldwide: 'Ngā tūtohu wera huri noa i te ao:',
     events_within: 'Ngā huihuinga i roto i',
     all_upcoming_events: 'Ngā huihuinga huri noa i te ao',
     no_artists_in_area: 'Kāore he kaitoi hei whakaatu i tēnei rohe.',

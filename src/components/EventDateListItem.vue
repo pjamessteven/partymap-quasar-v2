@@ -30,7 +30,7 @@
             place_id: event?.location.place_id,
           }),
           dateString: computedDateString,
-          locationDescription: computedLocation,
+          locationDescription: event.location.locality,
           description: event.event.description_t || event.event.description,
           tags: JSON.stringify(event?.event.event_tags),
         },
@@ -174,9 +174,9 @@
                 </span>
 
                 <div class="ellipsis">
-                  <span v-if="computedLocation" class="ellipsis">
+                  <span class="ellipsis">
                     <q-icon name="las la-map-marker" class="q-mr-sm" />{{
-                      computedLocation
+                      event.location.locality
                     }}
                   </span>
 
@@ -274,21 +274,6 @@ export default {
       } else if (this.event) {
         return this.monthYear(this.event.start_naive, this.event.tz);
       } else return '';
-    },
-    computedLocation() {
-      if (this.event?.location?.locality) {
-        if (this.event.location.locality.region?.long_name) {
-          return (
-            this.event.location.locality.long_name +
-            ', ' +
-            this.event.location.locality.country.long_name
-          );
-        } else {
-          return this.event?.location?.locality?.long_name;
-        }
-      } else {
-        return this.event?.location?.name;
-      }
     },
   },
   created() {

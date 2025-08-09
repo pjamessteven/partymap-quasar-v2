@@ -2,9 +2,9 @@
   <div
     class="desktop-search-component q-mt-md flex row items-center no-wrap"
     :class="{
-      'transport-map': mapStyle !== 'satellite',
+      'transport-maps': mapStyle !== 'satellite',
       'overlaying-map': overlayingMap,
-      'center-absolute': $route.name !== 'Explore' && $q.screen.gt.xs,
+      'center-absolute': $route.name !== 'ExplorePage' && $q.screen.gt.xs,
     }"
   >
     <div
@@ -214,8 +214,8 @@ export default {
     ...mapActions(useQueryStore, ['clearDateFilter']),
     goToExplore() {
       this.sidebarPanel = 'explore';
-      if (this.$route.name !== 'Explore') {
-        this.$router.push({ name: 'Explore', query: { view: 'explore' } });
+      if (this.$route.name !== 'ExplorePage') {
+        this.$router.push({ name: 'ExplorePage', query: { view: 'explore' } });
       }
     },
     clickTag(index) {
@@ -580,7 +580,7 @@ export default {
 
 @media only screen and (min-width: 600px) and (max-width: 1023px) {
   .desktop-search-component {
-    top: 52px;
+    top: 54px;
   }
 }
 </style>

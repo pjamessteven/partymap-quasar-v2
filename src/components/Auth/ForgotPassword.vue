@@ -4,7 +4,7 @@
       <q-card-section class="q-px-lg" style="text-align: center">
         <div
           class="header t1 inter bolder text-h6 q-my-lg"
-          style="text-align: center; text-transform: "
+          style="text-align: center; text-transform:"
         >
           {{ $t('auth.forgot_password') }}
         </div>
@@ -76,16 +76,16 @@ export default {
               cancel: false,
             })
             .onDismiss(() => {
-              this.$router.push({ name: 'Explore' });
+              this.$router.push({ name: 'ExplorePage' });
             });
         },
         () => {
           progressDialog.hide();
-        }
+        },
       );
     },
     hideDialog() {
-      this.$router.push({ name: 'Explore' });
+      this.$router.push({ name: 'ExplorePage' });
     },
   },
   computed: {

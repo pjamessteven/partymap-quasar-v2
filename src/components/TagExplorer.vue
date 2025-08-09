@@ -64,7 +64,7 @@ export default {
         this.$emit('tagSelected');
       }
       if (
-        this.$route.name !== 'Explore' &&
+        this.$route.name !== 'ExplorePage' &&
         this.$route.name !== 'BrowseEventDateList'
       ) {
         // go to browse page
@@ -72,7 +72,7 @@ export default {
           name: 'BrowseEventDateList',
           params: { country: 'all' },
         });
-      } else if (this.$route.name === 'Explore') {
+      } else if (this.$route.name === 'ExplorePage') {
         this.sidebarPanel = 'explore';
       }
     },

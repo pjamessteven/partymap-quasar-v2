@@ -144,7 +144,7 @@ export default {
       } else if (result.type === 'tag') {
         obj = { tag: result.result, count: 0 };
         this.controlTag = [obj];
-        if (this.route.name === 'Explore') {
+        if (this.route.name === 'ExplorePage') {
           this.sidebarPanel = 'explore';
         }
       } else if (result.type === 'event') {
@@ -160,8 +160,8 @@ export default {
     },
 
     clickLocationResult(location) {
-      if (this.$route.name !== 'Explore') {
-        this.$router.push({ name: 'Explore', query: { view: 'explore' } });
+      if (this.$route.name !== 'ExplorePage') {
+        this.$router.push({ name: 'ExplorePage', query: { view: 'explore' } });
       }
       this.currentLocationFromSearch = true;
       this.currentLocation = {

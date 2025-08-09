@@ -164,7 +164,7 @@ export default {
   &.disable-scroll {
     // pointer-events: none;
     :deep(.scroll) {
-      overflow: hidden !important;
+      overflow-y: hidden !important;
     }
   }
 }

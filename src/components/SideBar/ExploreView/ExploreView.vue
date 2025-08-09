@@ -135,7 +135,7 @@
                       <DesktopDateSelect />
                     </div>
                     <router-link
-                      :to="{ name: 'Explore', query: { view: 'nearby' } }"
+                      :to="{ name: 'ExplorePage', query: { view: 'nearby' } }"
                       style="text-decoration: none; color: inherit"
                     >
                       <q-btn
@@ -214,15 +214,7 @@
                   </div>
                 </div>
               </div>
-              <DesktopSearchComponent
-                style="position: relative"
-                v-if="$q.screen.gt.sm && false"
-                :fullWidth="true"
-                :class="{
-                  ' q-mb-lg q-px-lg': $q.screen.gt.sm,
-                  'q-px-md  q-mb-sm q-mt-md ': $q.screen.lt.md,
-                }"
-              />
+
               <transition appear enter-active-class="animated fadeIn slow">
                 <div class="flex column" v-if="!isLoadingInitial">
                   <!-- cities-->
@@ -570,7 +562,7 @@ import CustomQScroll from 'components/CustomQScroll.vue';
 import NearbyCountrySelect from '../NearbyView/NearbyCountrySelect.vue';
 import DesktopDateSelect from '../NearbyView/DesktopDateSelect.vue';
 import TagControl from 'src/components/Controls/TagControl.vue';
-import DesktopSearchComponent from '../../Controls/DesktopSearchComponent.vue';
+
 import TagExplorer from '../../TagExplorer.vue';
 import Tag from 'src/components/Tag.vue';
 export default {
@@ -582,7 +574,6 @@ export default {
     NearbyCountrySelect,
     DesktopDateSelect,
     TagControl,
-    DesktopSearchComponent,
     TagExplorer,
     Tag,
   },
@@ -660,7 +651,7 @@ export default {
     },
     async loadMore() {
       if (
-        this.$route.name === 'Explore' &&
+        this.$route.name === 'ExplorePage' &&
         this.eventDatesHasNext &&
         !this.blockUpdates
       ) {
@@ -735,7 +726,7 @@ export default {
     },
     route: {
       handler: async function (to) {
-        if (to.name === 'Explore') {
+        if (to.name === 'ExplorePage') {
           if (this.eventDates?.length === 0) {
             this.blockUpdates = false;
             this.getInitialList();
@@ -874,7 +865,7 @@ export default {
     // depends on results being mapped to stop loading indicator
     isLoadingInitial() {
       return (
-        (this.eventDatesLoading && this.eventDates?.length === 0) ||
+        (this.eventDatesLoading && this.noResults) ||
         (this.mapMoving && !this.blockUpdates)
       );
     },

@@ -881,7 +881,7 @@ export default {
         })
         .onOk(() => {
           deleteEventRequest(this.event.id).then(() => {
-            this.$router.push({ name: 'Explore' });
+            this.$router.push({ name: 'ExplorePage' });
           });
         });
     },
@@ -892,7 +892,7 @@ export default {
       if (this.routerHistory.length > 0) {
         this.$router.go(-1);
       } else {
-        this.$router.push({ name: 'Explore' });
+        this.$router.push({ name: 'ExplorePage' });
       }
     },
     handleSwipe() {

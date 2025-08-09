@@ -61,8 +61,9 @@ export const setI18nLanguage = (i18n, locale) => {
 
   // api.defaults.headers.common['Accept-Language'] = locale;
   api.defaults.headers.common['lang'] = locale;
-
-  document.querySelector('html').setAttribute('lang', locale);
+  if (typeof window !== 'undefined') {
+    document.querySelector('html').setAttribute('lang', locale);
+  }
 };
 
 // Function to get the best matching locale from the browser

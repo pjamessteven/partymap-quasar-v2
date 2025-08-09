@@ -282,7 +282,7 @@ export default {
       this.loading = false;
     },
     hideDialog() {
-      this.$router.push({ name: 'Explore' });
+      this.$router.push({ name: 'ExplorePage' });
     },
     async nativeGoogleLogin() {
       await Browser.open({ url: this.googleLoginUrl });

@@ -270,7 +270,7 @@ export default {
     high_profile_artists: 'الفنانون البارزون:',
     top_tags_in_area: 'أعلى العلامات في المنطقة',
     popular_tags: 'العلامات الشائعة:',
-    hot_tags_around_world: 'العلامات الساخنة حول العالم:',
+    top_tags_worldwide: 'العلامات الساخنة حول العالم:',
     events_within: 'الأحداث داخل',
     all_upcoming_events: 'جميع الأحداث القادمة',
     no_artists_in_area: 'لا يوجد فنانون في هذه المنطقة.',

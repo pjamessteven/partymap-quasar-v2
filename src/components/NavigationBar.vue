@@ -14,12 +14,22 @@
       :active-class="'active-tab'"
     >
       <q-route-tab
-        :to="{ name: 'Explore', query: { view: 'nearby' } }"
-        :class="{
-          'q-tab--active q-router-link--active active-tab':
-            (sidebarPanel == 'explore' || sidebarPanel == 'nearby') &&
-            ($q.screen.gt.xs || true),
-        }"
+        :to="{ name: 'BrowseHome' }"
+        key="3"
+        :label="$q.screen.gt.xs || true ? $t('nav.home') : undefined"
+        name="browse"
+        :icon="
+          $q.screen.lt.sm
+            ? $route.name === 'BrowsePage'
+              ? 'mdi-home'
+              : 'mdi-home'
+            : undefined
+        "
+        content-class="tab"
+        :ripple="false"
+      />
+      <q-route-tab
+        :to="{ name: 'ExplorePage' }"
         key="1"
         name="nearby"
         content-class="tab"
@@ -36,7 +46,7 @@
 
       <q-route-tab
         v-show="$q.screen.lt.sm && false"
-        :to="{ query: { view: 'explore' }, name: 'Explore' }"
+        :to="{ query: { view: 'explore' }, name: 'ExplorePage' }"
         @click="() => (showPanel = false)"
         key="2"
         name="explore"
@@ -51,26 +61,11 @@
         content-class="tab"
         :class="{
           'q-tab--active q-router-link--active active-tab':
-            $route.name === 'Explore' && false,
+            $route.name === 'ExplorePage' && false,
         }"
         :ripple="false"
       />
 
-      <q-route-tab
-        :to="{ name: 'FeaturedEvents' }"
-        key="3"
-        :label="$q.screen.gt.xs || true ? $t('nav.browse') : undefined"
-        name="browse"
-        :icon="
-          $q.screen.lt.sm
-            ? $route.name === 'BrowsePage'
-              ? 'mdi-text'
-              : 'mdi-text'
-            : undefined
-        "
-        content-class="tab"
-        :ripple="false"
-      />
       <q-route-tab
         :to="{ name: 'ActivityPage' }"
         :label="$q.screen.gt.xs || true ? $t('activity.activity') : undefined"
@@ -93,7 +88,7 @@
         name="search"
         key="5"
         :ripple="false"
-        :to="{ query: { view: 'search' }, name: 'Explore' }"
+        :to="{ query: { view: 'search' }, name: 'ExplorePage' }"
       />
 
       <q-route-tab
@@ -154,12 +149,18 @@ export default {
       handler: function (newval) {
         if (newval === 'nearby') {
           if (this.$route.query.view) {
-            this.$router.push({ name: 'Explore', query: { view: 'nearby' } });
+            this.$router.push({
+              name: 'ExplorePage',
+              query: { view: 'nearby' },
+            });
           }
         } else if (newval === 'explore') {
-          this.$router.push({ name: 'Explore', query: { view: 'explore' } });
+          this.$router.push({
+            name: 'ExplorePage',
+            query: { view: 'explore' },
+          });
         } else if (newval === 'search') {
-          this.$router.push({ name: 'Explore', query: { view: 'search' } });
+          this.$router.push({ name: 'ExplorePage', query: { view: 'search' } });
         }
       },
     },

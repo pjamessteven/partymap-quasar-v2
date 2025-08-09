@@ -8,16 +8,20 @@
         iphone: $q.platform.is.iphone || $q.platform.is.ipod,
       }"
     >
+      <LocationIndicator :class="{ 'o-000': $route.name !== 'BrowseHome' }" />
+
       <div
+        v-if="false"
+        style="margin-top: -8px"
         class="mobile-panel-handle"
-        :class="{ 'o-000': mainStore.showPanelBackground || true }"
+        :class="{ 'o-050': mainStore.showPanelBackground || true }"
       >
         <div class="handle-icon" />
       </div>
 
       <div
         class="mobile-panel-button flex row items-center"
-        v-if="$q.screen.lt.md && mainStore.sidebarPanel === 'explore'"
+        v-if="$q.screen.lt.md && $route.name === 'ExplorePage'"
       >
         <q-icon
           @click="
@@ -41,6 +45,7 @@
           "
         />
       </div>
+
       <div
         class="sidebar-content flex column no-wrap"
         v-bind:class="{
@@ -54,18 +59,21 @@
           class="sidebar-content-inner"
           @wheel="handleInnerWheel"
         >
+          <slot />
+          <!--
           <NearbyView
             style="height: 100%; width: 100%"
-            v-if="mainStore.sidebarPanel === 'nearby'"
+            v-if="mainStore.sidebarPanel === 'nearby' && false"
           />
           <keep-alive>
             <ExploreView
               style="height: 100%; width: 100%"
               @hidePanel="hidePanel"
               @showPanel="showPanel"
-              v-if="mainStore.sidebarPanel === 'explore'"
+              v-if="mainStore.sidebarPanel === 'explore' || true"
             />
           </keep-alive>
+          -->
         </div>
       </div>
     </div>
@@ -73,13 +81,18 @@
 </template>
 
 <script setup lang="ts">
-import SearchComponent from 'src/components/Search/SearchComponent.vue';
-import TopControlsMenu from 'components/MenuBar/TopControlsMenu.vue';
 import { Lethargy } from 'lethargy-ts';
 import ExploreView from './ExploreView/ExploreView.vue';
 import NearbyView from './NearbyView/NearbyView.vue';
 import { useMainStore } from 'src/stores/main';
-import { useRouter, useRoute } from 'vue-router';
+import LocationIndicator from '../components/LocationIndicator.vue';
+
+import {
+  useRouter,
+  useRoute,
+  RouteRecordNameGeneric,
+  routerKey,
+} from 'vue-router';
 
 import { useDrag, useWheel } from '@vueuse/gesture';
 import {
@@ -94,7 +107,7 @@ import { useQuasar } from 'quasar';
 import { useMapStore } from 'src/stores/map';
 const $q = useQuasar();
 const route = useRoute();
-
+const router = useRouter();
 const sidebar = ref();
 const sidebarHandle = ref();
 const resizer = ref();
@@ -121,13 +134,13 @@ const hiddenYPosition = () => {
 
   if (
     mainStore.sidebarMinimized &&
-    mainStore.sidebarPanel === 'explore' &&
+    route.name === 'ExplorePage' &&
     $q.screen.lt.md
   )
     // SM
     return window.innerHeight - 152 - mainStore.safeAreaInsets.top - offset;
 
-  if (mainStore.sidebarPanel === 'nearby') {
+  if (route.name === 'BrowseHome') {
     if ($q.screen.gt.xs) {
       return 256 + mainStore.safeAreaInsets.top;
     } else {
@@ -139,10 +152,10 @@ const hiddenYPosition = () => {
     return window.innerHeight - 260 - mainStore.safeAreaInsets.top - offset;
   }
 
-  return window.innerHeight - 256 - mainStore.safeAreaInsets.top - offset;
+  return window.innerHeight - 268 - mainStore.safeAreaInsets.top - offset;
 };
 const showingYPosition = () => {
-  return $q.screen.lt.md ? 82 : 76;
+  return $q.screen.lt.md ? 40 : 76;
 };
 
 const showPanel = () => {
@@ -241,9 +254,8 @@ const dragHandler = ({
           showPanel();
         }
       } else if (!mainStore.showPanel) {
-        if (mainStore.sidebarPanel === 'nearby' && y > 30) {
-          console.log(1);
-          mainStore.sidebarPanel = 'explore';
+        if (route.name !== 'ExplorePage' && y > 30) {
+          router.push({ name: 'ExplorePage' });
           hidePanel();
           return;
         } else if (mainStore.sidebarMinimized && y < -30 && y > -256) {
@@ -371,7 +383,7 @@ const setupSpring = (initialYPos: number) => {
 
 onMounted(() => {
   setupSpring(
-    mainStore.sidebarPanel === 'Explore'
+    mainStore.sidebarPanel === 'ExplorePage'
       ? hiddenYPosition()
       : showingYPosition(),
   );
@@ -429,22 +441,19 @@ watch(
 );
 
 watch(
-  () => mainStore.sidebarPanel,
-  (to: string, from: string) => {
-    if (to === 'explore') {
+  () => route.name,
+  (to: RouteRecordNameGeneric, from: RouteRecordNameGeneric) => {
+    console.log(to);
+    if (to === 'ExplorePage') {
       hidePanel();
       mainStore.showPanel = false;
-    }
-    if (to === 'search') {
-      mainStore.showPanel = true;
-      if ($q.screen.lt.md) {
-        showPanel();
-      }
-    }
-    if (to === 'nearby') {
+    } else if (to === 'BrowseHome') {
       //showPanel();
       hidePanel();
       mainStore.showPanel = false;
+    } else if (to !== 'EventPage') {
+      showPanel();
+      mainStore.showPanel = true;
     }
   },
 );
@@ -462,6 +471,9 @@ watch(
         border-top: 1px solid $bi-4;
 
         background: black;
+        &.shadow-strong {
+          box-shadow: -20px -48px 48px rgba(0, 0, 0, 0.6) !important;
+        }
         &.sidebar-mobile-expanded {
           border-top-color: black;
         }
@@ -479,6 +491,11 @@ watch(
 .body--light {
   .sidebar-wrapper {
     .sidebar {
+      //border-top: 1px solid rgba(255, 255, 255, 0.2) !important;
+      //backdrop-filter: blur(100px);
+      // background: rgba(255, 255, 255, 0.2);
+      //border-top-left-radius: 18px;
+      // border-top-right-radius: 18px;
       .sidebar-content {
         //background: rgba(100, 100, 100, 0.2);
         //backdrop-filter: blur(10px);
@@ -490,7 +507,7 @@ watch(
       .sidebar-content {
         box-shadow: rgba(0, 0, 0, 0.1) 1.95px -1.95px 3px !important;
         &.shadow-strong {
-          box-shadow: rgba(0, 0, 0, 0.4) 1.95px -1.95px 5px !important;
+          //  box-shadow: -20px -48px 48px rgba(0, 0, 0, 0.6) !important;
         }
         &.sidebar-mobile-expanded {
           box-shadow: none !important;
@@ -516,15 +533,15 @@ watch(
     width: 100%;
     max-height: 100%;
     height: 100%;
-    overflow: hidden;
+    //overflow: hidden;
     pointer-events: all;
     transition: width 0.4s ease;
     user-select: none;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    border-top-right-radius: 18px;
-    border-top-left-radius: 18px;
+
+    //    background-color: rgba(255, 255, 255, 0.1) !important;
     .drag-zone {
       position: absolute;
       left: 0;
@@ -566,7 +583,7 @@ watch(
     .mobile-panel-button {
       position: absolute;
       right: 0px;
-      top: 24px;
+      top: 68px;
       z-index: 5000;
       @supports (font: -apple-system-body) and (-webkit-appearance: none) {
         -webkit-transform: translate3d(0, 0, 0);

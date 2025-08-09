@@ -237,7 +237,7 @@ export default {
             x.type === 'facebook' ||
             x.type === 'instagram' ||
             x.type === 'twitter' ||
-            x.type === 'official homepage'
+            x.type === 'official homepage',
         );
       } else {
         return [];

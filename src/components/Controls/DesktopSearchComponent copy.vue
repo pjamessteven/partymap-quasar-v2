@@ -4,7 +4,7 @@
     :class="{
       'transport-map': mapStyle !== 'satellite',
       'overlaying-map': overlayingMap,
-      'center-absolute': $route.name !== 'Explore' && $q.screen.gt.xs,
+      'center-absolute': $route.name !== 'ExplorePage' && $q.screen.gt.xs,
     }"
   >
     <div class="controls-wrapper flex no-wrap q-mr-sm">
@@ -32,8 +32,8 @@ export default {
   methods: {
     goToExplore() {
       this.sidebarPanel = 'explore';
-      if (this.$route.name !== 'Explore') {
-        this.$router.push({ name: 'Explore', query: { view: 'explore' } });
+      if (this.$route.name !== 'ExplorePage') {
+        this.$router.push({ name: 'ExplorePage', query: { view: 'explore' } });
       }
     },
   },

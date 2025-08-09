@@ -283,7 +283,7 @@ export default {
     high_profile_artists: '著名アーティスト:',
     top_tags_in_area: 'エリア内でのトップタグ',
     popular_tags: '人気タグ:',
-    hot_tags_around_world: '世界中のホットタグ:',
+    top_tags_worldwide: '世界中のホットタグ:',
     events_within: 'この半径内のイベント',
     all_upcoming_events: '世界中のイベント',
     no_artists_in_area: 'このエリアにはアーティストは表示されません。',

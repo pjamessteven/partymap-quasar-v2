@@ -1,6 +1,6 @@
 <template>
   <div class="browse-page">
-    <div class="region-list" v-if="$q.screen.gt.sm">
+    <div class="region-list" v-if="$q.screen.gt.md">
       <CustomQScroll
         style="width: 100%; height: 100%"
         :thumb-style="
@@ -21,56 +21,17 @@
       <template v-slot="{ scrollPercentage, resetScrollPosition }">
         <div
           class="flex column justify-center q-mb-xl"
-          :class="$q.screen.gt.sm ? 'q-pb-xl ' : ''"
+          :class="$q.screen.gt.sm ? 'q-pb-x ' : ''"
         >
-          <TypographyTabs
-            :key="stickyTabs"
-            v-show="$q.screen.lt.md"
-            :model-value="tab"
-            @update:model-value="tab = $event"
-            class="typography-tabs"
-            :class="{
-              sticky: $route.name === 'CountryRegionList',
-            }"
-          >
-            <q-route-tab
-              exact
-              name="featured"
-              :to="{
-                name: 'FeaturedEvents',
-              }"
-              :label="$t('browse_page.featured_events')"
-            >
-            </q-route-tab>
-            <q-route-tab
-              name="all"
-              exact
-              :to="{
-                name: 'BrowseEventDateList',
-                params: {
-                  country: 'all',
-                },
-              }"
-              :label="$t('browse_page.all_events')"
-            >
-            </q-route-tab>
-            <q-route-tab
-              name="countrylist"
-              :to="{
-                name: 'CountryRegionList',
-              }"
-              :label="$t('browse_page.by_country')"
-            >
-            </q-route-tab>
-          </TypographyTabs>
+          <BrowsePageTabs v-if="$q.screen.lt.lg" class="q-mt-" />
+
           <router-view v-slot="{ Component }">
-            <keep-alive :max="1">
-              <component
-                :is="Component"
-                :scrollPercentage="scrollPercentage"
-                :resetScrollPosition="resetScrollPosition"
-              /> </keep-alive
-          ></router-view>
+            <component
+              :is="Component"
+              :scrollPercentage="scrollPercentage"
+              :resetScrollPosition="resetScrollPosition"
+            />
+          </router-view>
         </div>
       </template>
     </SolidPage>
@@ -83,8 +44,8 @@ import { useQuasar } from 'quasar';
 import SolidPage from 'src/components/dialogs/SolidPage.vue';
 import CountryRegionList from './CountryRegionList.vue';
 import CustomQScroll from '../CustomQScroll.vue';
-import TypographyTabs from '../TypographyTabs.vue';
-
+import { useBrowseStore } from 'src/stores/browse';
+import BrowsePageTabs from './BrowsePageTabs.vue';
 defineProps({
   username: {
     default: null,
@@ -93,24 +54,25 @@ defineProps({
 
 const $q = useQuasar();
 
-const tab = ref(null);
 const scrollPercent = ref(0);
-const stickyTabs = ref(false);
+
+defineOptions({
+  preFetch: async ({ store, currentRoute }) => {
+    if (process.env.SERVER) {
+      const countryCode = currentRoute.params.country;
+      const region = currentRoute.params.region;
+      const browseStore = useBrowseStore(store);
+      await browseStore.loadCountries();
+      if (countryCode) {
+        await browseStore.loadCountryRegions(countryCode);
+      }
+    }
+    return;
+  },
+});
 </script>
 
 <style lang="scss" scoped>
-.body--dark {
-  .typography-tabs {
-    background: black;
-  }
-}
-
-.body--light {
-  .typography-tabs {
-    background: white;
-  }
-}
-
 .browse-page {
   .region-list {
     position: absolute;
@@ -126,6 +88,9 @@ const stickyTabs = ref(false);
   }
 }
 @media only screen and (min-width: 1023px) {
+}
+
+@media only screen and (min-width: 1440px) {
   .solid-page {
     :deep(.solid-page-content) {
       padding: 0px !important;
@@ -133,32 +98,17 @@ const stickyTabs = ref(false);
     }
   }
 }
-@media only screen and (max-width: 1023px) {
-  .browse-page {
-    .typography-tabs {
-      width: 100%;
-      //padding: 0 96px;
-      :deep(.q-tabs__content) {
-        padding-left: 24px;
-        justify-content: flex-start !important;
-      }
-      .q-tab {
-        padding: 0 24px;
-        //  flex-grow: 1;
-      }
-    }
-  }
-}
+
 @media only screen and (max-width: 599px) {
   .solid-page {
-    padding-top: 64px !important;
+    padding-top: 0px !important;
   }
   .browse-page {
     .typography-tabs {
       width: 100%;
       z-index: 1000;
 
-      position: relative; /* Initially, the header is positioned relative */
+      position: sticky; /* Initially, the header is positioned relative */
       :deep(.q-tabs__content) {
         padding: 0 0px;
       }

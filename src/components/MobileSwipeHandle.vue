@@ -5,8 +5,9 @@
     :class="{
       'solid-bg': solidBg,
       'dark-handle':
-        $route.name === 'Explore' && showPanel && !$q.dark.isActive,
-      'no-border': $route.name === 'Explore' && showPanel && $q.dark.isActive,
+        $route.name === 'ExplorePage' && showPanel && !$q.dark.isActive,
+      'no-border':
+        $route.name === 'ExplorePage' && showPanel && $q.dark.isActive,
     }"
     class="handle-container flex justify-center items-center q-py-md"
   >

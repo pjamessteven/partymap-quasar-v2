@@ -284,7 +284,7 @@ export default {
     high_profile_artists: 'Artistas de alto perfil:',
     top_tags_in_area: 'Etiquetas principales en el área',
     popular_tags: 'Etiquetas populares:',
-    hot_tags_around_world: 'Etiquetas calientes en todo el mundo:',
+    top_tags_worldwide: 'Etiquetas calientes en todo el mundo:',
     events_within: 'Eventos dentro',
     all_upcoming_events: 'Eventos en todo el mundo',
     no_artists_in_area: 'No hay artistas para mostrar en esta área.',

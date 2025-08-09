@@ -1,7 +1,9 @@
 import { RouteRecordRaw } from 'vue-router';
 import EventPage from 'src/components/EventPage/EventPage.vue';
-import Login from 'src/components/Auth/Login.vue';
+// import Login from 'src/components/Auth/Login.vue';
+
 import MainLayout from 'src/layouts/MainLayout.vue';
+import ExplorePage from 'src/components/ExplorePage/ExplorePage.vue';
 const routes: RouteRecordRaw[] = [
   {
     path: '/scraper',
@@ -14,7 +16,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/:lang?',
-    name: 'Explore',
+    name: 'MainLayout',
     props: true,
     component: MainLayout,
     meta: {
@@ -24,6 +26,19 @@ const routes: RouteRecordRaw[] = [
       showControls: true,
     },
     children: [
+      {
+        path: '/explore',
+        name: 'ExplorePage',
+        props: true,
+        component: ExplorePage,
+        meta: {
+          auth: false,
+          mapOverlay: true,
+          friendlyName: 'Explore',
+          showControls: true,
+        },
+      },
+
       {
         path: 'event/:id/:eventDateId?',
         name: 'EventPage',
@@ -38,7 +53,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'browse',
+        path: '',
         name: 'BrowsePage',
         component: () => import('src/components/BrowsePage/BrowsePage.vue'),
         props: true,
@@ -50,6 +65,18 @@ const routes: RouteRecordRaw[] = [
         children: [
           {
             path: '',
+            name: 'BrowseHome',
+            component: () => import('src/components/BrowsePage/Home.vue'),
+            meta: {
+              auth: false,
+              mapOverlay: false,
+              showControls: true,
+              friendlyName: 'Featured',
+              noBackButton: true,
+            },
+          },
+          {
+            path: 'categories',
             name: 'FeaturedEvents',
             component: () =>
               import('src/components/BrowsePage/FeaturedEvents.vue'),
@@ -172,8 +199,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'login',
         name: 'Login',
-        component: Login,
-
+        component: () => import('src/components/Auth/Login.vue'),
         meta: {
           auth: false,
           mapOverlay: true,

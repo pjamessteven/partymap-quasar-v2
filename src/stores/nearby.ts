@@ -3,16 +3,24 @@ import { defineStore } from 'pinia';
 import {
   getArtistsRequest,
   getEventDatesRequest,
+  getFeaturedEventRequest,
+  getFeaturedEventsRequest,
   getTagRequest,
 } from 'src/api';
 import { useMainStore } from 'src/stores/main';
 import { useQueryStore } from 'src/stores/query';
 import { Artist, EventDate, Tag } from 'src/types/autogen_types';
 import { useAuthStore } from './auth';
+
+export const MIN_NEARBY_TAGS = 10;
+export const MIN_NEARBY_ARTISTS = 6;
+
 interface NearbyState {
   loadingEverything: boolean;
 
   queryRadius: number;
+
+  featuredEvents: { id: Number; next_date: EventDate }[];
 
   nearbyTags: Tag[];
   nearbyTagsHasNext: boolean;
@@ -24,6 +32,7 @@ interface NearbyState {
   nearbyArtistsHasNext: boolean;
   nearbyArtistsPage: number;
   nearbyArtistsSuccess: boolean;
+  nearbyArtistsLoading: boolean;
 
   nearbyEventDates: EventDate[];
   nearbyEventDatesHasNext: boolean;
@@ -42,6 +51,8 @@ export const useNearbyStore = defineStore('nearby', {
   state: (): NearbyState => ({
     loadingEverything: false,
 
+    featuredEvents: [],
+
     queryRadius: 0,
     nearbyTags: [],
     nearbyTagsHasNext: true,
@@ -53,6 +64,7 @@ export const useNearbyStore = defineStore('nearby', {
     nearbyArtistsHasNext: true,
     nearbyArtistsPage: 1,
     nearbyArtistsSuccess: false,
+    nearbyArtistsLoading: false,
 
     nearbyEventDates: [],
     nearbyEventDatesHasNext: true,
@@ -68,10 +80,20 @@ export const useNearbyStore = defineStore('nearby', {
   }),
   getters: {},
   actions: {
+    async loadFeaturedEvents() {
+      const main = useMainStore();
+      const response = await getFeaturedEventsRequest({
+        page: 1,
+        per_page: 5,
+        desc: true,
+        location: main.currentLocation
+          ? JSON.stringify(main.currentLocation)
+          : undefined,
+      });
+      this.featuredEvents = response.data.items;
+    },
     async loadEverything() {
-      const authStore = useAuthStore();
       const queryStore = useQueryStore();
-
       if (!this.loadingEverything) {
         this.loadingEverything = true;
 
@@ -95,6 +117,7 @@ export const useNearbyStore = defineStore('nearby', {
             await this.loadNearbyEventDates();
             // then do the following concurrently
             await Promise.all([
+              this.loadFeaturedEvents(),
               this.loadNearbyArtists(),
               this.loadNearbyTags(),
               //         this.loadEventDates(),
@@ -123,12 +146,12 @@ export const useNearbyStore = defineStore('nearby', {
           ) {
             const queryStore = useQueryStore();
             if (
-              this.nearbyArtists.length < 6 &&
+              this.nearbyArtists.length < MIN_NEARBY_ARTISTS &&
               queryStore.artistOptions.length === 0
             )
               await queryStore.loadArtistOptions();
             if (
-              this.nearbyTags.length < 10 &&
+              this.nearbyTags.length < MIN_NEARBY_TAGS &&
               queryStore.tagOptions.length === 0
             )
               await queryStore.loadTagOptions();
@@ -147,7 +170,7 @@ export const useNearbyStore = defineStore('nearby', {
           date_min: dayjs().toISOString(),
           date_max: null,
           page: this.nearbyTagsPage,
-          per_page: 20,
+          per_page: 25,
           desc: true,
           sort: 'count',
           location: JSON.stringify(main.currentLocation),
@@ -168,6 +191,7 @@ export const useNearbyStore = defineStore('nearby', {
     async loadNearbyArtists() {
       const main = useMainStore();
       try {
+        this.nearbyArtistsLoading = true;
         const response = await getArtistsRequest({
           date_min: dayjs().toISOString(),
           date_max: null,
@@ -182,6 +206,7 @@ export const useNearbyStore = defineStore('nearby', {
         this.nearbyArtistsHasNext = response.data.has_next;
         this.nearbyArtistsPage += 1;
         this.nearbyArtistsSuccess = true;
+        this.nearbyArtistsLoading = false;
         return Promise.resolve();
       } catch (error) {
         throw error;

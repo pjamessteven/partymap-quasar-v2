@@ -4,8 +4,8 @@
     :class="{
       'transport-map': mapStyle !== 'satellite',
       'overlaying-map': overlayingMap,
-      'center-absolute': $route.name !== 'Explore' && $q.screen.gt.xs,
-      'explore-view': $route.name === 'Explore',
+      'center-absolute': $route.name !== 'ExplorePage' && $q.screen.gt.xs,
+      'explore-view': $route.name === 'ExplorePage',
     }"
   >
     <!--
@@ -279,8 +279,8 @@ export default {
     ...mapActions(useQueryStore, ['clearDateFilter']),
     goToExplore() {
       //this.sidebarPanel = 'explore';
-      if (this.$route.name === 'Explore') {
-        this.$router.push({ name: 'Explore', query: { view: 'explore' } });
+      if (this.$route.name === 'ExplorePage') {
+        this.$router.push({ name: 'ExplorePage', query: { view: 'explore' } });
       } else if (this.$route.name === 'FeaturedEvents') {
         this.$router.push({
           name: 'BrowseEventDateList',
@@ -288,7 +288,6 @@ export default {
         });
       }
     },
-
   },
   computed: {
     computedTagLabel() {

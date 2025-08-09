@@ -59,7 +59,7 @@ export default {
         progressDialog.hide();
         setTimeout(() => {
           this.currentUser = null;
-          this.$router.push({ name: 'Explore' });
+          this.$router.push({ name: 'ExplorePage' });
         }, 350);
       }, 3000);
     },

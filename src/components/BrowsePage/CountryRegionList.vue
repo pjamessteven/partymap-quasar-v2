@@ -4,13 +4,18 @@
       exact
       clickable
       :to="{
-        name: 'FeaturedEvents',
+        name: 'BrowseHome',
       }"
       active-class="item-active"
       exact-active-class="item-active"
     >
       <q-item-section avatar>
+        <!--
         <q-avatar font-size="24pt" left>✨</q-avatar>
+        -->
+        <q-avatar font-size="20pt" left
+          ><q-icon name="mdi-star-outline"
+        /></q-avatar>
       </q-item-section>
       <q-item-section>
         <q-item-label class="inter bold text-large">
@@ -18,6 +23,42 @@
         </q-item-label>
       </q-item-section>
     </q-item>
+    <q-item
+      exact
+      clickable
+      active-class="item-active"
+      exact-active-class="item-active"
+    >
+      <q-item-section avatar>
+        <q-avatar font-size="18pt" left
+          ><q-icon name="mdi-crosshairs-gps"
+        /></q-avatar>
+      </q-item-section>
+      <q-item-section>
+        <q-item-label class="inter bold text-large">
+          {{ $t('browse_page.nearby') }}
+        </q-item-label>
+      </q-item-section>
+    </q-item>
+    <q-item
+      exact
+      :to="{
+        name: 'FeaturedEvents',
+      }"
+      clickable
+      active-class="item-active"
+      exact-active-class="item-active"
+    >
+      <q-item-section avatar>
+        <q-avatar font-size="18pt" left><q-icon name="mdi-pound" /></q-avatar>
+      </q-item-section>
+      <q-item-section>
+        <q-item-label class="inter bold text-large">
+          {{ $t('browse_page.top_tags') }}
+        </q-item-label>
+      </q-item-section>
+    </q-item>
+    <div class="separator q-my-sm" />
     <q-item
       clickable
       :to="{
@@ -52,7 +93,7 @@
           country: country.short_name,
         },
       }"
-      :ref="(el) => (countryRefs.value[country.short_name] = el)"
+      :ref="(el) => (countryRefs[country.short_name] = el)"
       expand-icon-toggle
       v-for="(country, index) in countries.slice(1)"
       :key="index"
@@ -114,8 +155,8 @@
         </q-item>
         <q-item
           v-for="(region, index) in country.regions?.slice(1)"
-          :ref="(el) => (regionRefs.value[region.long_name] = el)"
           :key="index"
+          :ref="(el) => (regionRefs[region.long_name] = el)"
           clickable
           :to="{
             name: 'BrowseEventDateList',
@@ -168,22 +209,32 @@ onBeforeUpdate(() => {
   regionRefs.value = {};
 });
 
+defineOptions({
+  preFetch: async ({ store, currentRoute }) => {
+    if (process.env.SERVER) {
+      const countryCode = currentRoute.params.country;
+      const region = currentRoute.params.region;
+      const browseStore = useBrowseStore(store);
+      await browseStore.loadCountries();
+      if (countryCode) {
+        await browseStore.loadCountryRegions(countryCode);
+      }
+    }
+    return;
+  },
+});
+
 onMounted(async () => {
-  await loadCountries();
+  if (countries.value.length == 0) await loadCountries();
   const countryCode = route.params.country;
   const region = route.params.region;
   if (countryCode) {
-    await loadCountryRegions(countryCode);
+    if (!countries.value.find((x) => x.short_name === countryCode).regions)
+      await loadCountryRegions(countryCode);
     nextTick(() => {
-      let element = countryRefs.value[countryCode];
-      element?.$el.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start', // 'start', 'center', 'end', or 'nearest'
-      });
+      expanded.value = countryCode;
 
       if (region) {
-        expanded.value = countryCode;
-        /*
         setTimeout(() => {
           const regionElement = regionRefs.value[region];
           regionElement?.$el.scrollIntoView({
@@ -191,7 +242,12 @@ onMounted(async () => {
             block: 'start', // 'start', 'center', 'end', or 'nearest'
           });
         }, 500);
-        */
+      } else {
+        let element = countryRefs.value[countryCode];
+        element?.$el.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start', // 'start', 'center', 'end', or 'nearest'
+        });
       }
     });
   }

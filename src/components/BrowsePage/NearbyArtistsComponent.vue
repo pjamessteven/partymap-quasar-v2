@@ -1,35 +1,113 @@
 <template>
   <div
-    class="flex column no-wrap q-pr-xl"
-    :class="$q.screen.lt.sm ? 'q-px-md' : 'q-px-lg'"
+    class="nearby-artists flex column grow no-wrap"
+    style="position: relative"
   >
-    <q-list dark bordered separator style="max-width: 318px">
-      <router-link
-        v-for="artist in paginatedArtists"
-        :key="artist.id"
-        class="artist-head-link"
-        style="text-decoration: none; color: inherit"
-        :to="{
-          name: 'ArtistPage',
-          params: { id: artist.id },
-          query: {
-            name: artist.name.replace(/ /g, '_'),
-            thumb_xs_url: artist?.media_items?.[0]?.thumb_xs_url,
-          },
-        }"
+    <div
+      class="row nearby-artists-list"
+      :class="{ 'q-px-md': $q.screen.gt.xs }"
+    >
+      <q-list
+        class="col"
+        v-if="!loading && artists?.length > 0"
+        separator
+        style="max-width: 318px"
       >
-        <q-item clickable v-ripple>
-          <q-item-section>
-            <q-item-label>{{ artist.name }}</q-item-label>
-            <q-item-label caption>Caption</q-item-label>
-          </q-item-section>
-        </q-item>
-      </router-link>
-    </q-list>
+        <router-link
+          v-for="artist in paginatedArtists.slice(0, 5)"
+          :key="artist.id"
+          class="artist-head-link"
+          style="text-decoration: none; color: inherit"
+          :to="{
+            name: 'ArtistPage',
+            params: { id: artist.id },
+            query: {
+              name: artist.name.replace(/ /g, '_'),
+              thumb_xs_url: artist?.media_items?.[0]?.thumb_xs_url,
+            },
+          }"
+        >
+          <q-item clickable v-ripple>
+            <q-item-section avatar>
+              <q-avatar
+                :icon="
+                  artist?.media_items?.[0]?.thumb_xs_url?.length > 0
+                    ? undefined
+                    : 'mdi-account-music-outline'
+                "
+                class="b3"
+              >
+                <img
+                  v-if="artist?.media_items?.[0]?.thumb_xs_url?.length > 0"
+                  :src="artist?.media_items?.[0]?.thumb_xs_url"
+                />
+              </q-avatar>
+            </q-item-section>
+            <q-item-section>
+              <q-item-label class="bold inter">{{ artist.name }} </q-item-label>
+              <q-item-label caption class="ellipsis t3">{{
+                artist.disambiguation || artist.area
+              }}</q-item-label>
+            </q-item-section>
+          </q-item>
+        </router-link>
+      </q-list>
+      <q-list
+        class="col"
+        v-if="!loading && artists?.length > 0"
+        separator
+        style="max-width: 318px"
+      >
+        <router-link
+          v-for="artist in paginatedArtists.slice(5, 10)"
+          :key="artist.id"
+          class="artist-head-link"
+          style="text-decoration: none; color: inherit"
+          :to="{
+            name: 'ArtistPage',
+            params: { id: artist.id },
+            query: {
+              name: artist.name.replace(/ /g, '_'),
+              thumb_xs_url: artist?.media_items?.[0]?.thumb_xs_url,
+            },
+          }"
+        >
+          <q-item clickable v-ripple>
+            <q-item-section avatar>
+              <q-avatar
+                :icon="
+                  artist?.media_items?.[0]?.thumb_xs_url?.length > 0
+                    ? undefined
+                    : 'mdi-account-music-outline'
+                "
+                class="b3"
+              >
+                <img
+                  v-if="artist?.media_items?.[0]?.thumb_xs_url?.length > 0"
+                  :src="artist?.media_items?.[0]?.thumb_xs_url"
+                />
+              </q-avatar>
+            </q-item-section>
+            <q-item-section>
+              <q-item-label class="bold inter">{{ artist.name }}</q-item-label>
+              <q-item-label caption class="ellipsis t3">{{
+                artist.disambiguation || artist.area
+              }}</q-item-label>
+            </q-item-section>
+          </q-item>
+        </router-link>
+      </q-list>
+      <div
+        class="flex column items-center justify-center t3 grow"
+        v-if="(!artists || artists.length === 0) && !loading"
+      >
+        <q-icon name="mdi-emoticon-sad-outline" size="2em" class="q-mb-md" />
+        {{ $t('nearby_view.no_artists_in_area') }}
+      </div>
+    </div>
 
     <div
-      class="row items-center justify-between q-mt-sm"
-      style="max-width: 318px"
+      class="row items-center justify-end q-mt-sm q-mb-md q-mr-md"
       v-if="totalPages > 1 || (currentPage === totalPages && hasNext)"
     >
       <q-btn
@@ -40,9 +118,11 @@
         :disable="currentPage === 1"
         @click="prevPage"
       />
+      <!--
       <div class="text-caption" v-if="artists && artists.length > 0">
         {{ currentPage }} / {{ totalPages }}
       </div>
+      -->
       <q-btn
         dense
         flat
@@ -52,25 +132,30 @@
         @click="nextPage"
       />
     </div>
+    <InnerLoading v-if="loading" :solid="false" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { Artist } from 'src/types/autogen_types';
 import { ref, computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import InnerLoading from 'src/components/InnerLoading.vue';
+
+const { t: $t } = useI18n();
 
 interface Props {
   hasNext: boolean;
   artists?: Artist[];
   loadMore: () => void;
-  size: 'sm' | 'md' | 'lg';
+  loading: boolean;
   perPage: number;
 }
 const props = withDefaults(defineProps<Props>(), {
   hasNext: () => false,
   artists: () => [],
-  size: () => 'lg',
   perPage: () => 10,
+  loading: () => false,
 });
 
 const currentPage = ref(1);
@@ -97,7 +182,7 @@ watch(
     if (currentPage.value > totalPages.value) {
       currentPage.value = totalPages.value;
     }
-  }
+  },
 );
 
 function prevPage() {
@@ -111,6 +196,7 @@ function nextPage() {
     currentPage.value++;
   } else if (props.hasNext) {
     props.loadMore();
+    currentPage.value++;
   }
 }
 </script>
@@ -143,38 +229,10 @@ function nextPage() {
     }
   }
 }
-
-.scroll-area-wrapper {
+.nearby-artists {
   position: relative;
-  width: 100%;
-  overflow: hidden;
-  .artist-scroll-area {
-    // margin-top: -15px;
-    height: 198px;
-    width: 100%;
-    /*
-    mask-image: linear-gradient(
-      to left,
-      transparent 0px,
-      white 32px,
-      white calc(100% - 16px),
-      transparent 100%
-    );*/
-    &.size-md {
-      height: 172px;
-    }
-    .artist-head {
-      @include decreasing-z-index(199);
-    }
-  }
-  .pagination-icon {
-    z-index: 100;
-    height: 154px;
-    display: flex;
-    align-items: center;
-    :deep(.q-icon) {
-      border-radius: 100%;
-    }
+  .nearby-artists-list {
+    min-height: 280px;
   }
 }
 

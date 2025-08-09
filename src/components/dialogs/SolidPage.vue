@@ -5,7 +5,8 @@
     <div class="flex column grow no-wrap">
       <CustomQScroll
         vertical
-        @scroll="onScrollMainContent"
+        @scroll="debouncedOnScrollMainContent"
+        @scrollend="onScrollEnd"
         ref="scroll"
         :thumb-style="{
           borderRadius: '0px',
@@ -14,6 +15,7 @@
         }"
         class="solid-page-scroll-area flex grow"
         stye="width: 100%;"
+        :disableScroll="$q.screen.lt.sm && !showPanelBackground"
       >
         <div class="flex column no-wrap items-center" style="width: 100%">
           <div
@@ -65,7 +67,9 @@
 <script>
 import InnerLoading from 'src/components/InnerLoading.vue';
 import CustomQScroll from 'components/CustomQScroll.vue';
-
+import { useMainStore } from 'src/stores/main';
+import _ from 'lodash';
+import { mapState, mapWritableState } from 'pinia';
 export default {
   name: 'SolidPage',
   components: { InnerLoading, CustomQScroll },
@@ -80,8 +84,16 @@ export default {
     onScrollMainContent(info) {
       this.scrollPosition = info.verticalPosition;
       this.scrollPercentage = info.verticalPercentage;
+      if (info.verticalPosition > 0) {
+        this.enablePanelSwipeDown = false;
+      }
       // trigger field validation errors once we scroll to the bottom of the page
       this.$emit('scrollPercentage', info.verticalPercentage);
+    },
+    onScrollEnd() {
+      if (this.scrollPosition <= 0) {
+        this.enablePanelSwipeDown = true;
+      }
     },
     resetScrollPosition() {
       this.setScrollPercentage('vertical', 0);
@@ -91,11 +103,22 @@ export default {
     hasFooter() {
       return !!this.$slots.footer;
     },
+    ...mapWritableState(useMainStore, [
+      'showPanelBackground',
+      'showPanel',
+      'enablePanelSwipeDown',
+    ]),
+  },
+  created() {
+    this.debouncedOnScrollMainContent = _.debounce(
+      this.onScrollMainContent,
+      10,
+    );
   },
 };
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .body--light {
   .solid-page {
     background: white;
@@ -143,7 +166,9 @@ export default {
     justify-content: center;
   }
   .solid-page-content-width {
-    width: 1024px;
+    max-width: 1024px;
+    width: 100%;
+
     //max-width: 11024px;
     //min-width: 50vw;
   }
@@ -151,6 +176,15 @@ export default {
     width: 100%;
   }
 }
+// md +
+@media only screen and (min-width: 1440) {
+  .solid-page {
+    .solid-page-content-width {
+      width: 1024px;
+    }
+  }
+}
+
 // lg
 @media only screen and (max-width: 1440px) {
   .solid-page {
@@ -169,18 +203,19 @@ export default {
       //max-width: 800px;
     }
   }
-  // sm
-  @media only screen and (max-width: 599px) {
-    .solid-page {
-      //: 16px !important;
-      overflow: hidden;
-      width: 100%;
+}
+// sm
+@media only screen and (max-width: 599px) {
+  .solid-page {
+    //: 16px !important;
+    overflow: hidden;
+    width: 100%;
+    max-width: 100%;
+    .solid-page-content {
+    }
+    .solid-page-content-width {
+      width: 100% !important;
       max-width: 100%;
-      .solid-page-content {
-      }
-      .solid-page-content-width {
-        max-width: 100%;
-      }
     }
   }
 }

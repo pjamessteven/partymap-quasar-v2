@@ -285,7 +285,7 @@ export default {
     high_profile_artists: 'उच्च प्रोफ़ाइल कलाकार:',
     top_tags_in_area: 'क्षेत्र में शीर्ष टैग',
     popular_tags: 'लोकप्रिय टैग:',
-    hot_tags_around_world: 'विश्वभर में हॉट टैग:',
+    top_tags_worldwide: 'विश्वभर में हॉट टैग:',
     events_within: 'इस क्षेत्र में घटनाएं',
     all_upcoming_events: 'विश्वभर में आगामी घटनाएं',
     no_artists_in_area: 'इस क्षेत्र में दिखाने के लिए कोई कलाकार नहीं हैं।',

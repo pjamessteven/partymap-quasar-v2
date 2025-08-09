@@ -88,7 +88,7 @@ export const useAuthStore = defineStore('auth', {
     async resetPassword(
       token: string,
       password: string,
-      passwordConfirm: string
+      passwordConfirm: string,
     ) {
       try {
         const response = await passwordResetRequest(token, {
@@ -104,7 +104,7 @@ export const useAuthStore = defineStore('auth', {
       try {
         const response = await editUserRequest(
           this.currentUser?.email,
-          payload
+          payload,
         );
         this.currentUser = response.data;
       } catch (e) {

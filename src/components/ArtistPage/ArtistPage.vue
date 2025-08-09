@@ -298,7 +298,7 @@ export default {
       }, 300);
       this.controlArtist = [this.artist];
 
-      this.$router.push({ name: 'Explore', query: { view: 'explore' } });
+      this.$router.push({ name: 'ExplorePage', query: { view: 'explore' } });
     },
     refreshArtist() {
       if (this.currentUser) {

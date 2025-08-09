@@ -271,7 +271,7 @@ export default {
     high_profile_artists: '知名藝人:',
     top_tags_in_area: '該區域的頂級標籤',
     popular_tags: '熱門標籤:',
-    hot_tags_around_world: '全球熱門標籤:',
+    top_tags_worldwide: '全球熱門標籤:',
     events_within: '此範圍內的活動',
     all_upcoming_events: '全球即將舉行的活動',
     no_artists_in_area: '此區域沒有藝人顯示。',

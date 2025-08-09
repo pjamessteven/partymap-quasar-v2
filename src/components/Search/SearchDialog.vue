@@ -153,7 +153,7 @@
             <div
               v-if="
                 Screen.lt.md &&
-                $route.name === 'Explore' &&
+                $route.name === 'ExplorePage' &&
                 queryStore.topTagsInArea.length
               "
               class="q-px-md search-header metropolis text-h5 bolder q-mt-lg q-mb-md"
@@ -163,7 +163,7 @@
             <div
               v-if="
                 Screen.lt.md &&
-                $route.name === 'Explore' &&
+                $route.name === 'ExplorePage' &&
                 queryStore.topTagsInArea.length
               "
               @click.stop

@@ -31,8 +31,8 @@ export default {
   methods: {
     goToExplore() {
       this.sidebarPanel = 'explore';
-      if (this.$route.name !== 'Explore') {
-        this.$router.push({ name: 'Explore', query: { view: 'explore' } });
+      if (this.$route.name !== 'ExplorePage') {
+        this.$router.push({ name: 'ExplorePage', query: { view: 'explore' } });
       }
     },
   },

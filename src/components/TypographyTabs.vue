@@ -27,6 +27,9 @@
     &.q-router-link--active,
     &.q-tab--active {
       opacity: 1;
+      .q-tab__label {
+        font-weight: 700 !important;
+      }
     }
     .q-tab__label {
       font-size: 12pt;

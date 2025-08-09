@@ -46,7 +46,7 @@
               >
             </div>
             <span v-else>
-              {{ $t('nearby_view.hot_tags_around_world') }}
+              {{ $t('nearby_view.top_tags_worldwide') }}
             </span>
           </div>
           <TagExplorer mode="explore" />
@@ -273,6 +273,7 @@ export default {
     async loadMore() {
       if (this.eventDatesHasNext) {
         try {
+          console.log(this.$route.params.region);
           await this.loadEventDates(
             false,
             (this.$route.params.country !== 'all' &&

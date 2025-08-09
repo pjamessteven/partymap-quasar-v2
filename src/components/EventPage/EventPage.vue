@@ -102,7 +102,7 @@
               />
 
               <div class="header">
-                <motion.div
+                <div
                   :layout-id="
                     'event-image-' + props.id + '-' + route.query?.thumbXsUrl
                   "
@@ -114,7 +114,7 @@
                     class="featured-media"
                     :editing="editing"
                   />
-                </motion.div>
+                </div>
                 <FeaturedMediaBackground
                   v-else
                   :thumbXsUrl="route.query?.thumbXsUrl as any as string"
@@ -1369,7 +1369,7 @@ const deleteEvent = () => {
     persistent: false,
   }).onOk(() => {
     deleteEventRequest(event.value?.id).then(() => {
-      router.push({ name: 'Explore' });
+      router.push({ name: 'ExplorePage' });
     });
   });
 };
@@ -1415,7 +1415,7 @@ const goBack = () => {
   if (mainStore.routerHistory.length > 0) {
     router.go(-1);
   } else {
-    router.push({ name: 'Explore' });
+    router.push({ name: 'ExplorePage' });
   }
 };
 

@@ -7,7 +7,7 @@
     >
       <div
         class="items-center flex justify-center q-mr-md"
-        v-if="$route.name === 'Explore' && $q.screen.gt.xs"
+        v-if="$route.name === 'ExplorePage' && $q.screen.gt.xs"
       >
         <q-btn
           color="primary shadow-xl"
@@ -40,7 +40,7 @@
     <!--
     <q-btn
       flat
-      v-if="$q.screen.gt.sm && $route.name === 'Explore'"
+      v-if="$q.screen.gt.sm && $route.name === 'ExplorePage'"
       @click="showAddEventDialog"
       no-caps
       class="profile-button t2 q-mr-sm"
@@ -137,7 +137,7 @@
       style="transform: scale(-1, 1)"
       @click="
         () => {
-          $router.push({ name: 'Explore', query: { view: 'search' } });
+          $router.push({ name: 'ExplorePage', query: { view: 'search' } });
           sidebarPanel = 'search';
         }
       "
@@ -233,7 +233,7 @@ export default {
     transparentMenuBar() {
       return (
         this.$q.screen.lt.sm &&
-        (this.$route.name === 'EventPage' || this.$route.name === 'Explore')
+        (this.$route.name === 'EventPage' || this.$route.name === 'ExplorePage')
       );
     },
   },

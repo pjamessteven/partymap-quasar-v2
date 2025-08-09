@@ -14,7 +14,9 @@ export const API_URL =
   DEV_SERVER && process.env.CLIENT
     ? // ? 'http://localhost:5000/api'
       '/api'
-    : 'https://api.partymap.com/api';
+    : DEV_SERVER && !process.env.CLIENT
+      ? 'http://localhost:5000/api'
+      : 'https://api.partymap.com/api';
 
 export const PLACE_AUTOCOMPLETE_API_URL =
   'https://maps.googleapis.com/maps/api/place/autocomplete/json';
@@ -321,7 +323,7 @@ export function getClustersRequest(
 
 export function getEventDatesRequest(params) {
   return api.get(`${API_URL}/date/`, {
-    params: params,
+    params,
     paramsSerializer: (params) =>
       qs.stringify(params, {
         arrayFormat: 'repeat',
@@ -334,6 +336,11 @@ export function getEventDateRequest(id) {
   return api.get(`${API_URL}/date/${id}`);
 }
 
+// featured events
+export function getFeaturedEventsRequest(params) {
+  return api.get(`${API_URL}/event/featured/`, { params });
+}
+
 // get single event
 
 export function getEventRequest(id) {
@@ -342,13 +349,13 @@ export function getEventRequest(id) {
 
 export function getEventVersionsRequest(id, params) {
   return api.get(`${API_URL}/event/${id}/versions`, {
-    params: params,
+    params,
   });
 }
 
 export function getEventRevisionsRequest(id, params) {
   return api.get(`${API_URL}/event/${id}/revisions/`, {
-    params: params,
+    params,
   });
 }
 
@@ -364,7 +371,7 @@ export function getArtistRequest(id) {
 
 export function getArtistsRequest(params) {
   return api.get(`${API_URL}/artist/`, {
-    params: params,
+    params,
   });
 }
 
@@ -376,18 +383,18 @@ export function deleteArtistRequest(id) {
 
 export function getEventContributorsRequest(id, params) {
   return api.get(`${API_URL}/event/${id}/contributors`, {
-    params: params,
+    params,
   });
 }
 export function getEventActivityRequest(id, params) {
   return api.get(`${API_URL}/event/${id}/activity`, {
-    params: params,
+    params,
   });
 }
 
 export function getActivitiesOfTransaction(id, params) {
   return api.get(`${API_URL}/activity/transaction/${id}/`, {
-    params: params,
+    params,
   });
 }
 
@@ -447,7 +454,7 @@ export function suggestAddEventDateRequest(eventId, payload) {
 }
 
 export function getSuggestionsRequest(params) {
-  return api.get(`${API_URL}/suggestions/`, { params: params });
+  return api.get(`${API_URL}/suggestions/`, { params });
 }
 
 export function updateSuggestionRequest(id, payload) {
@@ -487,7 +494,7 @@ export function getEventsRequest(params: {
 
 export function getTagRequest(params) {
   return api.get(`${API_URL}/tag/`, {
-    params: params,
+    params,
   });
 }
 
@@ -531,7 +538,7 @@ export function getUserFullProfileRequest(username) {
 
 export function getActivitiesRequest(params) {
   return api.get(`${API_URL}/activity`, {
-    params: params,
+    params,
   });
 }
 // authentication
@@ -641,7 +648,7 @@ export function postReportRequest(payload) {
 
 export function getReportsRequest(params) {
   return api.get(`${API_URL}/report/`, {
-    params: params,
+    params,
   });
 }
 
@@ -670,8 +677,8 @@ export function getSearchSuggestionsRequest(params) {
 }
 // ip lookup
 
-export function getIpInfoRequest() {
-  return api.get(`${API_URL}/services/ip_lookup`);
+export function getIpInfoRequest(ip) {
+  return api.get(`${API_URL}/services/ip_lookup/${ip || ''}`);
 }
 
 // metrics

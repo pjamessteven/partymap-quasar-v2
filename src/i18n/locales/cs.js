@@ -286,7 +286,7 @@ export default {
     high_profile_artists: 'Významní umělci:',
     top_tags_in_area: 'Nejlepší štítky',
     popular_tags: 'Populární štítky:',
-    hot_tags_around_world: 'Horké štítky po celém světě:',
+    top_tags_worldwide: 'Horké štítky po celém světě:',
     events_within: 'Události v okruhu',
     all_upcoming_events: 'Události po celém světě',
     no_artists_in_area: 'V této oblasti nejsou žádní umělci k zobrazení.',

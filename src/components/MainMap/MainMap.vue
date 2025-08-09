@@ -95,7 +95,7 @@
         @map:load="mapLoaded"
         :zoom="zoom"
         :hash="
-          $route.name === 'Explore' &&
+          $route.name === 'ExplorePage' &&
           mainStore.sidebarPanel !== 'nearby' &&
           'state'
         "
@@ -104,6 +104,7 @@
         <mgl-navigation-control :position="'bottom-right'" v-if="false" />
 
         <mgl-geo-json-source
+          v-if="false"
           source-id="points"
           :data="mappedPoints"
           :cluster="true"
@@ -185,7 +186,7 @@ import {
   useMap,
 } from '@indoorequal/vue-maplibre-gl';
 import { onMounted, watch, nextTick, ref, computed } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { RouteRecordNameGeneric, useRoute, useRouter } from 'vue-router';
 import { debounce } from 'lodash';
 import type {
   LngLat,
@@ -208,6 +209,7 @@ import { CapacitorHttp } from '@capacitor/core';
 import markerImage from '/src/assets/marker-dark-shadow.webp';
 import clusterMarkerImage from '/src/assets/marker-dark-shadow-cluster7.webp';
 import { FeatureCollection, Geometry } from 'geojson';
+import { route } from 'quasar/wrappers';
 
 const { t } = useI18n();
 
@@ -364,12 +366,11 @@ const updateLocationMarker = (userLocation: LngLat) => {
 };
 
 onMounted(async () => {
-  queryStore.loadPoints();
+  if (queryStore.points.length === 0) queryStore.loadPoints();
 
   if (focusMarker.value) {
     setFocusMarker(focusMarker.value);
   }
-  console.log('GOO');
 
   if (map.map) {
     mapStateToStore();
@@ -377,7 +378,7 @@ onMounted(async () => {
 
     // don't think this is really doing much but maybe it is
     if ($route.name !== 'EventPage') {
-      if (mainStore.sidebarPanel === 'nearby') {
+      if ($route.name === 'BrowseHome') {
         map.map?.flyTo(
           {
             padding: getNearbyPagePadding(),
@@ -398,7 +399,7 @@ onMounted(async () => {
           { ignoreMoveEvents: true },
         );
 
-        if (Screen.gt.xs && mainStore.sidebarPanel == 'explore') {
+        if (Screen.gt.xs && $route.name == 'ExplorePage') {
           debouncedReverseGeocode(map.map?.getCenter(), map.map?.getZoom());
         }
       }
@@ -449,7 +450,7 @@ watch(
       mapStore.peekMap = false;
     }
     // load points on route change if not loaded
-    if (to === 'Explore') {
+    if (to === 'ExplorePage') {
       if (from !== 'EventPage') {
         // if we're coming from eventpage, blockupdates is disabled
         // on map:moveend
@@ -466,11 +467,7 @@ watch(
 watch(
   () => mainStore.userLocation,
   (newv: LngLat | null) => {
-    if (
-      mainStore.sidebarPanel === 'nearby' &&
-      newv &&
-      $route.name === 'Explore'
-    ) {
+    if ($route.name === 'BrowseHome' && newv) {
       blockUpdates.value = true;
       flyTo({
         center: newv,
@@ -485,9 +482,9 @@ watch(
 );
 
 watch(
-  () => mainStore.sidebarPanel,
-  (newv: string, oldv: string) => {
-    if (mainStore.userLocation && newv === 'nearby') {
+  () => $route.name,
+  (newv: RouteRecordNameGeneric, oldv: RouteRecordNameGeneric) => {
+    if (mainStore.userLocation && newv === 'BrowseHome') {
       blockUpdates.value = true;
       flyTo({
         center: mainStore.userLocation,
@@ -498,11 +495,11 @@ watch(
         showPoints.value = false;
       }
     }
-    if (newv === 'explore') {
+    if (newv === 'ExplorePage') {
       showPoints.value = true;
       blockUpdates.value = false;
       if (
-        oldv === 'nearby' &&
+        oldv === 'BrowseHome' &&
         mainStore.userLocation &&
         !mainStore.currentLocationFromSearch &&
         Screen.lt.sm
@@ -533,13 +530,13 @@ watch(
 );
 
 const movestart = (e: any) => {
-  if ($route.name === 'EventPage' || $route.name === 'Explore') {
+  if ($route.name === 'EventPage' || $route.name === 'ExplorePage') {
     if (e.event.ignoreMoveEvents) {
       return;
     }
     if (!blockUpdates.value) {
       mapStore.mapMoving = true;
-      mainStore.sidebarPanel = 'explore';
+      $router.push({ name: 'ExplorePage' });
       topTagsInArea.value = [];
       topArtistsInArea.value = [];
     }
@@ -630,7 +627,7 @@ const mapStateToStore = () => {
 };
 
 const moveend = (e: any) => {
-  if ($route.name === 'EventPage' || $route.name === 'Explore') {
+  if ($route.name === 'EventPage' || $route.name === 'ExplorePage') {
     if (e.ignoreMoveEvents) {
       return;
     }
@@ -640,13 +637,13 @@ const moveend = (e: any) => {
       if (map.map) {
         mapStateToStore();
         // dont rev. geocode immediatly after selecting search result
-        if (!mainStore.currentLocationFromSearch && Screen.gt.xs)
+        if (!mainStore.currentLocationFromSearch)
           debouncedReverseGeocode(mapStore.mapCenter, mapStore.mapZoomLevel);
       }
       mainStore.currentLocationFromSearch = false;
     } else {
       nextTick(() => {
-        if ($route.name === 'Explore') {
+        if ($route.name === 'ExplorePage') {
           blockUpdates.value = false;
         }
       });
@@ -664,11 +661,11 @@ const mapClick = () => {
       if (mainStore.routerHistory.length > 2) {
         $router.go(-1);
       } else {
-        $router.push({ name: 'Explore', query: { view: 'explore' } });
+        $router.push({ name: 'ExplorePage', query: { view: 'explore' } });
       }
     }
   } else {
-    mainStore.sidebarPanel = 'explore';
+    $router.push({ name: 'ExplorePage' });
   }
 };
 
@@ -784,8 +781,6 @@ const flyTo = ({
   zoom?: number;
   padding?: PaddingOptions;
 }) => {
-  //map.map?.easeTo({ padding: padding || getDefaultPadding(), duration: 0 });
-  //map.map?.setPadding();
   map.map?.flyTo({
     center,
     zoom,

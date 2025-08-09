@@ -236,13 +236,7 @@
             </div>
           </div>
         </div>
-        <DesktopSearchComponent
-          v-if="$q.screen.gt.sm && false"
-          :class="{
-            'q-px-lg  q-mb-md q-mt-md': $q.screen.gt.sm,
-            'q-px-sm  q-mt-xs q-mb-xs': $q.screen.lt.md,
-          }"
-        />
+
         <div
           v-if="$q.screen.lt.sm && false"
           class="nav-button-container flex row no-wrap q-px-md t1 q-mt-md"
@@ -380,7 +374,7 @@
                     class="q-py-md location-header sticky location-header-select flex justify-between items-center"
                     :class="$q.screen.gt.sm ? 'q-px-lg' : 'q-pl-md '"
                   >
-                    <div>{{ $t('nearby_view.hot_tags_around_world') }}</div>
+                    <div>{{ $t('nearby_view.top_tags_worldwide') }}</div>
                   </div>
                   <TagExplorer
                     :showSelected="true"
@@ -639,7 +633,6 @@ import ControlSelect from 'src/components/Controls/ControlSelect.vue';
 import TagControl from 'src/components/Controls/TagControl.vue';
 import ArtistControl from 'src/components/Controls/ArtistControl.vue';
 import { useMapStore } from 'src/stores/map';
-import DesktopSearchComponent from 'src/components/Controls/DesktopSearchComponent.vue';
 
 import _ from 'lodash';
 import TagExplorer from '../../TagExplorer.vue';
@@ -658,7 +651,6 @@ export default {
     DesktopDateSelect,
     ControlSelect,
     TagControl,
-    DesktopSearchComponent,
     ArtistControl,
     EventDateCardList,
     TagExplorer,
@@ -812,7 +804,10 @@ export default {
     currentLocation: {
       handler: function (newval, oldval) {
         console.log('currentloc');
-        if (this.$route.name === 'Explore' && this.currentLocationFromSearch) {
+        if (
+          this.$route.name === 'ExplorePage' &&
+          this.currentLocationFromSearch
+        ) {
           if (newval && !oldval) {
             this.loadEverything();
             return;
@@ -830,7 +825,7 @@ export default {
     },
     userLocation: {
       handler: function (newval, oldval) {
-        if (this.$route.name === 'Explore') {
+        if (this.$route.name === 'ExplorePage') {
           if (newval && !oldval) {
             this.loadEverything();
             return;

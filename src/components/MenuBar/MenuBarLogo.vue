@@ -1,6 +1,6 @@
 <template>
   <router-link
-    :to="{ name: 'Explore' }"
+    :to="{ name: 'ExplorePage' }"
     @click="() => (sidebarPanel = 'nearby')"
     style="color: unset; text-decoration: none"
   >

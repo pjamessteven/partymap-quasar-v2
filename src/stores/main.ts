@@ -98,17 +98,7 @@ export const useMainStore = defineStore('main', {
     forceUpdate: 0,
     isInitialLoad: true,
   }),
-  getters: {
-    desktopSidebarShowing: (state): boolean => {
-      const mainStore = useMainStore();
-      return false;
-      /*(
-        Screen.gt.lg &&
-        (state.sidebarPanel === 'explore' || state.sidebarPanel === 'nearby') &&
-        mainStore.routerHistory?.length > 1
-      );*/
-    },
-  },
+  getters: {},
   actions: {
     setDarkMode(val) {
       // true | false | auto
@@ -154,17 +144,41 @@ export const useMainStore = defineStore('main', {
     persistTipsToLocalStorage() {
       localStorage.setItem('tips', JSON.stringify(this.tips));
     },
-    async loadIpInfo() {
+    async fineLocationPermissionGranted() {
+      if (process.env.SERVER) {
+        return false;
+      }
+      if (Platform.is.capacitor) {
+        try {
+          await Geolocation.checkPermissions();
+          return true;
+        } catch (error) {
+          return false;
+        }
+      }
+      const result = await navigator.permissions.query({
+        name: 'geolocation',
+      });
+      return result.state === 'granted';
+    },
+    async loadIpInfo(ip?: string) {
+      if (await this.fineLocationPermissionGranted()) {
+        return this.getFineLocation();
+      }
       try {
-        const response = await getIpInfoRequest();
-        console.log('resp', response);
+        const response = await getIpInfoRequest(ip);
+
         this.ipInfo = response.data as IpInfo;
         this.userLocation = {
           lat: response.data.lat,
           lng: response.data.lon,
         };
+
         this.userLocationCountry = response.data.country;
-        this.userLocationCity = response.data.city || this.userLocationCountry;
+        this.userLocationCity =
+          response.data.city ||
+          response.data.region ||
+          this.userLocationCountry;
 
         this.currentLocation = this.userLocation;
         this.currentLocationCity = this.userLocationCity;
@@ -240,6 +254,7 @@ export const useMainStore = defineStore('main', {
         fineLocation = await new Promise<LngLatLike>((resolve, reject) => {
           if (navigator.geolocation && !Platform.is.capacitor) {
             this.userLocationLoading = true;
+
             navigator.geolocation.getCurrentPosition(
               async (position) => {
                 // show coords while loading place name
@@ -258,8 +273,12 @@ export const useMainStore = defineStore('main', {
                   lng: position.coords.longitude,
                 });
               },
-              () => {
-                reject(null);
+              (error) => {
+                if (error.code === 2 || error.code === 3) {
+                  reject(t('error_codes.no_location'));
+                } else {
+                  reject(t('error_codes.no_location_permission'));
+                }
               },
               { timeout: 10000 },
             );
@@ -284,13 +303,23 @@ export const useMainStore = defineStore('main', {
                 });
               })
               .catch((error) => {
-                reject(null);
+                reject(t('error_codes.no_location_general'));
               });
           } else {
-            reject(null);
+            reject(t('error_codes.no_location_general'));
           }
         });
-      } catch (e) {}
+      } catch (e) {
+        this.fineLocation = false;
+        Notify.create({
+          message: e,
+          icon: 'error',
+          closeBtn: true,
+        });
+
+        this.userLocationLoading = false;
+        throw new Error('Cant get fine location');
+      }
 
       if (fineLocation) {
         this.fineLocation = true;
@@ -306,16 +335,6 @@ export const useMainStore = defineStore('main', {
 
         this.userLocationLoading = false;
         this.currentLocationFromSearch = false;
-      } else {
-        this.fineLocation = false;
-        Notify.create({
-          message: t('error_codes.no_location'),
-          icon: 'error',
-          closeBtn: true,
-        });
-
-        this.userLocationLoading = false;
-        throw new Error('Cant get fine location');
       }
     },
   },

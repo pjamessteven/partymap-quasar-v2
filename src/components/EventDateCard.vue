@@ -30,7 +30,7 @@
               place_id: event?.location.place_id,
             }),
             dateString: computedDateString,
-            locationDescription: computedLocation,
+            locationDescription: event.location.locality,
             description: event.event.description_t || event.event.description,
             tags: JSON.stringify(event?.event.event_tags),
           },
@@ -42,7 +42,7 @@
           style="width: 100%"
         >
           <!-- mouseover.stop is to fix a stupid ios bug relating to q-scroll-area having a mouseover event and causing the user to have to double click on items-->
-          <motion.div
+          <div
             :layout-id="'event-image-' + event.event_id + '-' + imgThumbUrl"
             class="image-container flex justify-center items-center shadow-2xl q-mr-md"
             v-if="imgThumbUrl"
@@ -63,7 +63,7 @@
                 style="z-index: 3"
               />
             </transition>
-          </motion.div>
+          </div>
           <div class="flex column grow" style="width: 100%; overflow: hidden">
             <div
               class="ed-card-header flex row justify-between items-start no-wrap ellipsis"
@@ -179,9 +179,9 @@
                   </div>
                 </div>
                 <div style="width: 100%" class="ellipsis">
-                  <span v-if="computedLocation" class="ellipsis">
+                  <span class="ellipsis">
                     <q-icon name="las la-map-marker" class="q-mr-sm" />{{
-                      computedLocation
+                      event.location.locality
                     }}
                   </span>
 
@@ -373,9 +373,6 @@ export default {
         return this.monthYear(this.event.start_naive, this.event.tz);
       } else return '';
     },
-    computedLocation() {
-      return this.getGeneralLocationString(this.event.location);
-    },
   },
   created() {
     // import common methods
@@ -385,7 +382,6 @@ export default {
     this.simplifiedRecurringPattern = common.simplifiedRecurringPattern;
     this.localDayOfMonth = localDayOfMonth;
     this.localDay = common.localDay;
-    this.getGeneralLocationString = common.getGeneralLocationString;
   },
   setup() {
     // Expose motion to the template context

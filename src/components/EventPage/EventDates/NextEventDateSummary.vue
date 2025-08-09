@@ -48,7 +48,9 @@
     <div class="flex row items-center no-wrap" :class="{ reverse: alignRight }">
       <q-icon name="las la-map-marker" size="1.25em" class="q-mr-sm" />
       <div :class="$q.screen.gt.xs ? 'inter semibold' : 'inter semibold'">
-        {{ $route?.query?.locationDescription || location || '...' }}
+        {{
+          $route?.query?.locationDescription || ed.location.locality || '...'
+        }}
       </div>
     </div>
   </div>
@@ -67,16 +69,12 @@ export default {
     hasOccured() {
       return this.isInPast(this.ed?.end);
     },
-    location() {
-      return this.getGeneralLocationString(this.ed.location);
-    },
   },
   created() {
     // import common methods
     this.relativeHumanTime = common.relativeHumanTime;
     this.monthYear = common.monthYear;
     this.isInPast = common.isInPast;
-    this.getGeneralLocationString = common.getGeneralLocationString;
   },
 };
 </script>

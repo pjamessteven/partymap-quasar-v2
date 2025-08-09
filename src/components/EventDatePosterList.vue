@@ -105,7 +105,7 @@
           :class="$q.screen.lt.sm ? 'q-mt-lg semibold' : 'q-mt-lg'"
           class="t4 inter"
         >
-          <span v-if="$route.name === 'Explore'"></span
+          <span v-if="$route.name === 'ExplorePage'"></span
           ><span v-else>No results</span>
         </div>
       </div>

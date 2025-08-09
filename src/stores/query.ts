@@ -144,7 +144,7 @@ export const useQueryStore = defineStore('query', {
 
     tagOptions: [],
     tagOptionsHasNext: false,
-    tagOptionsPerPage: 100,
+    tagOptionsPerPage: 25,
     tagOptionsPage: 1,
     tagOptionsLoading: false,
 

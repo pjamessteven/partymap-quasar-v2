@@ -120,7 +120,7 @@
           :class="$q.screen.lt.sm ? 'q-mt-lg t4 semibold' : 'q-mt-lg'"
           class="t4 inter"
         >
-          <span v-if="$route.name === 'Explore'"></span
+          <span v-if="$route.name === 'ExplorePage'"></span
           ><span v-else> {{ $t('general.no_results') }} </span>
         </div>
       </div>

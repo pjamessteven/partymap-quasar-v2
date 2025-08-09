@@ -174,9 +174,8 @@
                   <span
                     v-if="event.location && event.location.locality?.region"
                   >
-                    <q-icon name="las la-map-marker" class="q-mr-sm" />{{
-                      event.location.locality.region.long_name
-                    }}, {{ event.location.locality.country.long_name }}
+                    <q-icon name="las la-map-marker" class="q-mr-sm" />
+                    {{ event.location.locality }}
                   </span>
                   <span v-else>
                     <q-icon name="las la-map-marker" class="q-mr-sm" />{{

@@ -283,7 +283,7 @@ const translation = {
     high_profile_artists: 'High profile artists:',
     top_tags_in_area: 'Top tags',
     popular_tags: 'Popular tags:',
-    hot_tags_around_world: 'Hot tags around the world:',
+    top_tags_worldwide: 'Hot tags around the world:',
     events_within: 'Events within',
     all_upcoming_events: 'Events around the world',
     no_artists_in_area: 'There are no artists to show in this area.',
