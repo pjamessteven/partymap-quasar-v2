@@ -72,7 +72,7 @@
           :key="index"
           :value="tag"
           :showIcons="true"
-          @selected="onSelectTag(tag)"
+          @click="onSelectTag(tag)"
           :selected="true"
         >
         </Tag>
@@ -134,10 +134,6 @@ export default {
         this.query = '';
         this.queryResults = [];
       }
-      // reset top tags
-      this.topTags = this.topTags.splice(0, 10);
-      this.page = 1;
-      this.hasNext = true;
     },
     queryTags(val) {
       if (!val || val === '') {
