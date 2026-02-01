@@ -152,7 +152,7 @@
             @mouseleave="mouseLeavePoint"
           />
 
-          <!-- Unclustered points 
+          <!-- Unclustered points
           <mgl-symbol-layer
             layer-id="unclustered-point-label"
             :filter="['!', ['has', 'point_count']]"
@@ -206,7 +206,7 @@ import type {
   PaddingOptions,
   Point,
 } from 'maplibre-gl';
-import { LngLatBounds, MapGeoJsonFeature } from 'maplibre-gl';
+import { LngLatBounds } from 'maplibre-gl';
 import { storeToRefs } from 'pinia';
 import { Dark, Dialog, Platform, Screen } from 'quasar';
 import EventDateCardLoader from 'components/EventDateCardLoader.vue';
@@ -215,7 +215,7 @@ import { useDevicePixelRatio } from '@vueuse/core';
 import { API_URL, IS_LOCALHOST } from 'src/api';
 import { useSearchStore } from 'src/stores/search';
 import { useI18n } from 'vue-i18n';
-import { CapacitorHttp } from '@capacitor/core';
+
 import markerImage from '/src/assets/marker-dark-shadow.webp';
 import clusterMarkerImage from '/src/assets/marker-dark-shadow-cluster7.webp';
 import { FeatureCollection, Geometry } from 'geojson';
